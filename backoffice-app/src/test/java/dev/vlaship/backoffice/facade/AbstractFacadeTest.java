@@ -3,7 +3,7 @@ package dev.vlaship.backoffice.facade;
 import dev.vlaship.backoffice.dto.CategoryDto;
 import dev.vlaship.backoffice.mapper.CategoryMapper;
 import dev.vlaship.backoffice.model.Category;
-import dev.vlaship.backoffice.service.impl.CategoryService;
+import dev.vlaship.backoffice.service.CategoryService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -20,9 +20,9 @@ import static org.mockito.Mockito.mock;
 
 class AbstractFacadeTest {
 
-    private CategoryRepository categoryRepository = mock(CategoryRepository.class);
+    private final CategoryRepository categoryRepository = mock(CategoryRepository.class);
 
-    private CategoryFacade testSubject = new CategoryFacade(
+    private final CategoryFacade testSubject = new CategoryFacade(
             new CategoryMapper(new CategoryService(categoryRepository)), new CategoryService(categoryRepository));
 
     // @Test(expected = NotFoundException.class)
@@ -61,8 +61,8 @@ class AbstractFacadeTest {
 
         final List<CategoryDto> dtos = testSubject.findAll(PageRequest.of(1, 1));
 
-        then(dtos.get(0).name()).isEqualTo(category1.getName());
-        then(dtos.get(1).name()).isEqualTo(category2.getName());
+        then(dtos.get(0).getName()).isEqualTo(category1.getName());
+        then(dtos.get(1).getName()).isEqualTo(category2.getName());
     }
 
 }

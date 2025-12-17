@@ -79,8 +79,7 @@ public class OAuth2SecurityConfig {
 
     @Bean
     public AuthenticationManager authenticationProvider() {
-        var authProvider = new DaoAuthenticationProvider();
-        authProvider.setUserDetailsService(userDetailsService);
+        var authProvider = new DaoAuthenticationProvider(userDetailsService);
         authProvider.setPasswordEncoder(encoder());
         return new ProviderManager(authProvider);
     }

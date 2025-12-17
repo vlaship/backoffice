@@ -1,6 +1,5 @@
 package dev.vlaship.backoffice.mapper;
 
-import org.springframework.lang.NonNull;
 import dev.vlaship.backoffice.dto.ProductDto;
 import dev.vlaship.backoffice.dto.ProductCreationDto;
 import dev.vlaship.backoffice.model.Category;
@@ -13,8 +12,7 @@ import java.util.Currency;
 @Service
 public class ProductMapper {
 
-    @NonNull
-    public ProductDto map(@NonNull Product product) {
+    public ProductDto map(Product product) {
         var categories = product.getCategories()
                 .stream()
                 .map(Category::getId)
@@ -31,8 +29,7 @@ public class ProductMapper {
                 .prices(prices);
     }
 
-    @NonNull
-    public Product map(@NonNull ProductCreationDto productCreationDto, @NonNull Category category) {
+    public Product map(ProductCreationDto productCreationDto, Category category) {
         var price = Price.builder()
                 .amount(productCreationDto.getAmount())
                 .currency(Currency.getInstance(productCreationDto.getCurrency().toUpperCase()))
@@ -47,8 +44,7 @@ public class ProductMapper {
         return product;
     }
 
-    @NonNull
-    public Product merge(@NonNull ProductDto productDto, @NonNull Product product) {
+    public Product merge(ProductDto productDto, Product product) {
         product.setName(productDto.getName());
         return product;
     }

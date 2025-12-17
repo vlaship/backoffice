@@ -6,6 +6,7 @@ import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.annotation.Before;
 import org.aspectj.lang.reflect.MethodSignature;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StopWatch;
@@ -19,7 +20,7 @@ public class LoggingAspect {
     private static final String LOG = "log";
 
     @Before("execution(public * dev.vlaship.backoffice.facade.*.*(..)) || execution(public * dev.vlaship.backoffice.service.*.*(..))")
-    public void logging(final JoinPoint pjp) throws Throwable {
+    public void logging(final JoinPoint pjp) throws IllegalAccessException {
         var log = getLogger(pjp);
         if (log != null) {
             var method = ((MethodSignature) pjp.getSignature()).getMethod();
@@ -44,7 +45,7 @@ public class LoggingAspect {
         return result;
     }
 
-    private Logger getLogger(JoinPoint pjp) throws Throwable {
+    private @Nullable Logger getLogger(JoinPoint pjp) throws IllegalAccessException {
         var logField = Arrays.stream(pjp.getTarget().getClass().getDeclaredFields())
                 .filter(field -> LOG.equalsIgnoreCase(field.getName()))
                 .findFirst();

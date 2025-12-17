@@ -2,14 +2,13 @@ package dev.vlaship.backoffice.facade;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.lang.NonNull;
 import dev.vlaship.backoffice.dto.BetweenPrice;
 import dev.vlaship.backoffice.dto.PriceDto;
 import dev.vlaship.backoffice.exception.DeleteException;
 import dev.vlaship.backoffice.model.Price;
 import dev.vlaship.backoffice.mapper.PriceMapper;
-import dev.vlaship.backoffice.service.impl.PriceService;
-import dev.vlaship.backoffice.service.impl.ProductService;
+import dev.vlaship.backoffice.service.PriceService;
+import dev.vlaship.backoffice.service.ProductService;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,83 +26,66 @@ public class PriceFacade {
     private final PriceMapper mapper;
     private final ProductService productService;
 
-    public List<PriceDto> findAll(
-            @NonNull String currency,
-            @NonNull BigDecimal from,
-            @NonNull BigDecimal to,
-            @NonNull Pageable pageable
-    ) {
+    public List<PriceDto> findAll(String currency, BigDecimal from, BigDecimal to, Pageable pageable) {
         return service.findAll(currency, from, to, pageable)
                 .stream()
                 .map(mapper::map)
                 .toList();
     }
 
-    public List<PriceDto> findAll(
-            @NonNull BetweenPrice betweenPrice,
-            @NonNull Pageable pageable
-    ) {
+    public List<PriceDto> findAll(BetweenPrice betweenPrice, Pageable pageable) {
         return findAll(betweenPrice.getCurrency(), betweenPrice.getFrom(), betweenPrice.getTo(), pageable);
     }
 
-    public List<PriceDto> findAll(
-            @NonNull Long productId,
-            @NonNull Pageable pageable
-    ) {
+    public List<PriceDto> findAll(Long productId, Pageable pageable) {
         return service.findAll(productService.get(productId), pageable)
                 .stream()
                 .map(mapper::map)
                 .toList();
     }
 
-    public List<PriceDto> findAll(
-            @NonNull String currency,
-            @NonNull Pageable pageable
-    ) {
+    public List<PriceDto> findAll(String currency, Pageable pageable) {
         return service.findAll(currency, pageable)
                 .stream()
                 .map(mapper::map)
                 .toList();
     }
 
-    protected void checkForDelete(@NonNull Price price) {
+    protected void checkForDelete(Price price) {
         if (service.countAllByProduct(price.getProduct()) < 2) {
             throw new DeleteException("last " + price + " in " + price.getProduct());
         }
     }
 
-    @NonNull
-    public Price get(@NonNull Long id) {
+    public Price get(Long id) {
         return service.find(id);
     }
 
-    @NonNull
-    private Price get(@NonNull PriceDto d) {
+    private Price get(PriceDto d) {
         return get(d.getId());
     }
 
-    @NonNull
-    public PriceDto update(@NonNull PriceDto dto) {
+    public PriceDto update(PriceDto dto) {
         Price m = mapper.merge(dto, get(dto));
         final Price saved = service.save(m);
         return mapper.map(saved);
     }
 
-    @NonNull
-    public void delete(@NonNull Long id) {
+    public void delete(Long id) {
         final Price m = get(id);
         checkForDelete(m);
         service.delete(m);
     }
 
-    @NonNull
-    public PriceDto find(@NonNull Long id) {
+    public PriceDto find(Long id) {
         return mapper.map(service.find(id));
     }
 
-    @NonNull
-    public List<PriceDto> findAll(@NonNull Pageable pageable) {
-        return service.findAll(pageable).stream().map(mapper::map).toList();
+    public List<PriceDto> findAll(Pageable pageable) {
+        return service.findAll(pageable)
+                .stream()
+                .map(mapper::map)
+                .toList();
     }
 
 }

@@ -1,26 +1,20 @@
 package dev.vlaship.backoffice.service;
 
-import org.springframework.lang.NonNull;
 import dev.vlaship.backoffice.model.Model;
-
 import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 
 public interface BackOfficeService<M extends Model> {
 
-    @NonNull
-    M find(@NonNull Long id);
+    M find(Long id);
 
-    @NonNull
-    List<M> findAll(@NonNull Pageable pageable);
+    List<M> findAll(Pageable pageable);
 
-    void delete(@NonNull M m);
+    void delete(M m);
 
-    @NonNull
-    M save(@NonNull M m);
+    M save(M m);
 
-    @NonNull
-    M get(@NonNull Long id);
+    M get(Long id);
 
 }

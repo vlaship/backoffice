@@ -1,11 +1,9 @@
-package dev.vlaship.backoffice.service.impl;
+package dev.vlaship.backoffice.service;
 
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.lang.NonNull;
 import dev.vlaship.backoffice.model.Price;
 import dev.vlaship.backoffice.model.Product;
 import dev.vlaship.backoffice.repository.PriceRepository;
-import dev.vlaship.backoffice.service.AbstractService;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,29 +19,15 @@ public class PriceService extends AbstractService<Price> {
 
     private final PriceRepository repository;
 
-    @NonNull
-    public List<Price> findAll(
-            @NonNull String currency,
-            @NonNull Pageable pageable
-    ) {
+    public List<Price> findAll(String currency, Pageable pageable) {
         return repository.findAllByCurrency(Currency.getInstance(currency.toUpperCase()), pageable);
     }
 
-    @NonNull
-    public List<Price> findAll(
-            @NonNull Product product,
-            @NonNull Pageable pageable
-    ) {
+    public List<Price> findAll(Product product, Pageable pageable) {
         return repository.findAllByProduct(product, pageable);
     }
 
-    @NonNull
-    public List<Price> findAll(
-            @NonNull String currency,
-            @NonNull BigDecimal from,
-            @NonNull BigDecimal to,
-            @NonNull Pageable pageable
-    ) {
+    public List<Price> findAll(String currency, BigDecimal from, BigDecimal to, Pageable pageable) {
         return repository.findAllByAmountBetweenAndCurrency(
                 from,
                 to,
@@ -52,7 +36,7 @@ public class PriceService extends AbstractService<Price> {
         );
     }
 
-    public int countAllByProduct(@NonNull Product product) {
+    public int countAllByProduct(Product product) {
         return repository.countAllByProduct(product);
     }
 

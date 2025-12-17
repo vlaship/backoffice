@@ -5,8 +5,8 @@ plugins {
     id("dev.vlaship.lombok")
     id("dev.vlaship.unpack")
     id("dev.vlaship.git-properties")
-    id("dev.vlaship.graalvm")
-    alias(libs.plugins.graalvm.buildtools.native)
+//    id("dev.vlaship.graalvm")
+//    alias(libs.plugins.graalvm.buildtools.native)
 }
 
 dependencies {
@@ -14,6 +14,9 @@ dependencies {
 
     // avoid warnings
     compileOnly(libs.findbugs)
+
+    // JSpecify annotations
+    compileOnly(libs.jspecify)
 
     // security
     implementation("org.springframework.boot:spring-boot-starter-security")

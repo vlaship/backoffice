@@ -1,6 +1,5 @@
 package dev.vlaship.backoffice.mapper;
 
-import org.springframework.lang.NonNull;
 import dev.vlaship.backoffice.dto.PriceDto;
 import dev.vlaship.backoffice.exception.WrongProductInPriceException;
 import dev.vlaship.backoffice.model.Price;
@@ -11,8 +10,7 @@ import java.util.Currency;
 @Service
 public class PriceMapper {
 
-    @NonNull
-    public PriceDto map(@NonNull Price price) {
+    public PriceDto map(Price price) {
         var builder = new PriceDto()
                 .id(price.getId())
                 .amount(price.getAmount())
@@ -25,16 +23,14 @@ public class PriceMapper {
         return builder;
     }
 
-    @NonNull
-    public Price map(@NonNull PriceDto priceDto) {
+    public Price map(PriceDto priceDto) {
         return Price.builder()
                 .amount(priceDto.getAmount())
                 .currency(Currency.getInstance(priceDto.getCurrency().toUpperCase()))
                 .build();
     }
 
-    @NonNull
-    public Price merge(@NonNull PriceDto priceDto, @NonNull Price price) {
+    public Price merge(PriceDto priceDto, Price price) {
         if (priceDto.getProductId() != null && !price.getProduct().getId().equals(priceDto.getProductId())) {
             throw new WrongProductInPriceException(priceDto);
         }

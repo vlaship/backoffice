@@ -10,8 +10,8 @@ import dev.vlaship.backoffice.model.Price;
 import dev.vlaship.backoffice.model.Product;
 import dev.vlaship.backoffice.repository.PriceRepository;
 import dev.vlaship.backoffice.repository.ProductRepository;
-import dev.vlaship.backoffice.service.impl.PriceService;
-import dev.vlaship.backoffice.service.impl.ProductService;
+import dev.vlaship.backoffice.service.PriceService;
+import dev.vlaship.backoffice.service.ProductService;
 import org.mockito.Mockito;
 
 import java.math.BigDecimal;

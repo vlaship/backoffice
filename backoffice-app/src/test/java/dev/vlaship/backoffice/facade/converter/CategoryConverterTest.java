@@ -7,7 +7,7 @@ import dev.vlaship.backoffice.mapper.CategoryMapper;
 import dev.vlaship.backoffice.model.Category;
 import dev.vlaship.backoffice.model.Product;
 import dev.vlaship.backoffice.repository.CategoryRepository;
-import dev.vlaship.backoffice.service.impl.CategoryService;
+import dev.vlaship.backoffice.service.CategoryService;
 import org.mockito.Mockito;
 
 import java.util.*;

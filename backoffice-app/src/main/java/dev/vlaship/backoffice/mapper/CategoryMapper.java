@@ -1,11 +1,10 @@
 package dev.vlaship.backoffice.mapper;
 
-import org.springframework.lang.NonNull;
 import org.springframework.lang.Nullable;
 import dev.vlaship.backoffice.dto.CategoryDto;
 import dev.vlaship.backoffice.model.Category;
 import dev.vlaship.backoffice.model.Product;
-import dev.vlaship.backoffice.service.impl.CategoryService;
+import dev.vlaship.backoffice.service.CategoryService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -19,8 +18,7 @@ public class CategoryMapper {
         this.categoryService = categoryService;
     }
 
-    @NonNull
-    public CategoryDto map(@NonNull Category category) {
+    public CategoryDto map(Category category) {
         var subCategories = category.getSubCategories()
                 .stream()
                 .map(Category::getId)
@@ -43,8 +41,7 @@ public class CategoryMapper {
         return builder;
     }
 
-    @NonNull
-    public Category map(@NonNull CategoryDto categoryDto) {
+    public Category map(CategoryDto categoryDto) {
         var parentCategory = getParentCategory(categoryDto.getParentId());
 
         return Category.builder()
@@ -62,8 +59,7 @@ public class CategoryMapper {
         return categoryService.find(parentId);
     }
 
-    @NonNull
-    public Category merge(@NonNull CategoryDto categoryDto, @NonNull Category category) {
+    public Category merge(CategoryDto categoryDto, Category category) {
         var parentCategory = getParentCategory(categoryDto.getParentId());
 
         category.setName(categoryDto.getName());

@@ -5,7 +5,7 @@ import dev.vlaship.backoffice.dto.LoginRequest;
 import dev.vlaship.backoffice.dto.LoginResponse;
 import dev.vlaship.backoffice.dto.SignupRequest;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.ResponseEntity;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestTemplate;
@@ -19,13 +19,13 @@ public class AuthClient implements AuthApi {
     private final RestTemplate restTemplate;
 
     @Override
-    public ResponseEntity<Void> signup(SignupRequest request) {
+    public void signup(SignupRequest request) {
         var url = UriComponentsBuilder.fromUriString(clientProperties.baseUrl())
                 .path(clientProperties.path())
                 .path("/signup")
                 .build()
                 .toString();
-        return RestClient.builder(restTemplate)
+        RestClient.builder(restTemplate)
                 .baseUrl(url)
                 .build()
                 .post()
@@ -35,7 +35,7 @@ public class AuthClient implements AuthApi {
     }
 
     @Override
-    public ResponseEntity<LoginResponse> login(LoginRequest request) {
+    public @Nullable LoginResponse login(LoginRequest request) {
         var url = UriComponentsBuilder.fromUriString(clientProperties.baseUrl())
                 .path(clientProperties.path())
                 .path("/login")
@@ -46,6 +46,7 @@ public class AuthClient implements AuthApi {
                 .build()
                 .post()
                 .retrieve()
-                .toEntity(LoginResponse.class);
+                .toEntity(LoginResponse.class)
+                .getBody();
     }
 }

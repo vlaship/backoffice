@@ -1,6 +1,6 @@
 ### Build stage
 # Builder gradle
-FROM gradle:jdk21-alpine AS builder
+FROM gradle:jdk25-alpine AS builder
 
 # Set the working directory inside the container
 WORKDIR /tmp
@@ -16,7 +16,7 @@ RUN java -Djarmode=layertools -jar backoffice-app/build/libs/backoffice-app.jar 
 
 ### Run stage
 # Create a minimal production image
-FROM azul/zulu-openjdk-alpine:21-jre-headless
+FROM azul/zulu-openjdk-alpine:25-jre-headless
 
 # Set the working directory inside the container
 WORKDIR /app

@@ -2,11 +2,18 @@ services:
 
   ### database
   postgres:
-    image: postgres:16
+    image: postgres:18-alpine
+    restart: unless-stopped
     environment:
       POSTGRES_USER: ${DB_USER}
       POSTGRES_PASSWORD: ${DB_PASS}
       POSTGRES_DB: ${DB_NAME}
+    healthcheck:
+      test: pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB
+      interval: 10s
+      timeout: 5s
+      start_period: 10s
+      retries: 5
     ports:
       - "5432:5432"
 
@@ -35,9 +42,17 @@ services:
     build:
       context: .
       dockerfile: jvm.Dockerfile
+      args:
+        DOCKER_BUILDKIT: 1
     restart: unless-stopped
     ports:
       - "18080:18080"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
     depends_on:
       - postgres
     environment:

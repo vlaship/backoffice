@@ -1,6 +1,6 @@
 ### Build stage
 # Builder
-FROM ghcr.io/graalvm/native-image-community:21-ol9 AS builder
+FROM ghcr.io/graalvm/native-image-community:25-ol9 AS builder
 
 # Install the tools
 RUN microdnf install findutils

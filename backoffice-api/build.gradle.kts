@@ -39,7 +39,8 @@ openApiGenerate {
         "performBeanValidation" to "true",
         "generateSupportFiles" to "false",
         "gradleBuildFile" to "false",
-        "documentationProvider" to "none",
+        "documentationProvider" to "springdoc",
+        "useResponseEntity" to "false"
     )
     schemaMappings = mapOf(
         "ProblemDetail" to "org.springframework.http.ProblemDetail",

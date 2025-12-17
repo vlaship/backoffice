@@ -1,17 +1,18 @@
 [versions]
-springdocWebVersion = "2.5.0"
-springdocDataVersion = "1.7.0"
-springBootVersion = "3.2.5"
-springDepManVersion = "1.1.4"
-kotlinGradlePluginVersion = "1.9.22"
-graalvmGradlePluginVersion = "0.9.28"
-gitPropertiesGradlePluginVersion = "2.4.1"
-preLiquibaseVersion = "1.5.0"
+springdocWebVersion = "2.8.11"
+springdocDataVersion = "1.8.0"
+springBootVersion = "3.5.7"
+springDepManVersion = "1.1.7"
+kotlinGradlePluginVersion = "2.3.0"
+graalvmGradlePluginVersion = "0.11.3"
+gitPropertiesGradlePluginVersion = "2.5.4"
+preLiquibaseVersion = "1.6.1"
 findbugsVersion = "3.0.2"
-mapstructVersion = "1.5.5.Final"
-swaggerAnnotationsVersion = "2.2.21"
-openapiGeneratorVersion = "7.5.0"
-jacksonDatabindNullableVersion = "0.2.6"
+mapstructVersion = "1.6.3"
+swaggerAnnotationsVersion = "2.2.41"
+openapiGeneratorVersion = "7.17.0"
+jacksonDatabindNullableVersion = "0.2.8"
+jspecifyVersion = "1.0.0"
 
 [libraries]
 jackson-databind-nullable = { module = "org.openapitools:jackson-databind-nullable", version.ref = "jacksonDatabindNullableVersion" }
@@ -22,6 +23,7 @@ findbugs = { module = "com.google.code.findbugs:jsr305", version.ref = "findbugs
 preLiquibase = { module = "net.lbruun.springboot:preliquibase-spring-boot-starter", version.ref = "preLiquibaseVersion" }
 springdocWeb = { module = "org.springdoc:springdoc-openapi-starter-webmvc-ui", version.ref = "springdocWebVersion" }
 springdocData = { module = "org.springdoc:springdoc-openapi-data-rest", version.ref = "springdocDataVersion" }
+jspecify = { module = "org.jspecify:jspecify", version.ref = "jspecifyVersion" }
 kotlin-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlinGradlePluginVersion" }
 graalvm-gradle-plugin = { module = "org.graalvm.buildtools.native:org.graalvm.buildtools.native.gradle.plugin", version.ref = "graalvmGradlePluginVersion" }
 spring-boot-gradle-plugin = { module = "org.springframework.boot:spring-boot-gradle-plugin", version.ref = "springBootVersion" }

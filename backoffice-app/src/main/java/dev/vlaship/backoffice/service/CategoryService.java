@@ -1,10 +1,8 @@
-package dev.vlaship.backoffice.service.impl;
+package dev.vlaship.backoffice.service;
 
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.lang.NonNull;
 import dev.vlaship.backoffice.model.Category;
 import dev.vlaship.backoffice.repository.CategoryRepository;
-import dev.vlaship.backoffice.service.AbstractService;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,12 +15,8 @@ public class CategoryService extends AbstractService<Category> {
 
     private final CategoryRepository repository;
 
-    @NonNull
     @Transactional(readOnly = true)
-    public List<Category> findAll(
-            @NonNull String name,
-            @NonNull Pageable pageable
-    ) {
+    public List<Category> findAll(String name, Pageable pageable) {
         log.debug("find all categories by name: {}", name);
         return repository.findAllByName(name, pageable);
     }

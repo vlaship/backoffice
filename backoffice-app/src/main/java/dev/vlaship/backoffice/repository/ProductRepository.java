@@ -15,7 +15,7 @@ import java.util.Optional;
 public interface ProductRepository extends JpaRepository<Product, Long> {
 
     @EntityGraph(value = "Product.prices_categories", type = EntityGraph.EntityGraphType.LOAD)
-    Optional<Product> findById(Long id);
+    Optional<Product> findById(@Param("id") Long id);
 
     List<Product> findAllByName(String name, Pageable pageable);
 
@@ -24,10 +24,7 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
             INNER JOIN Product prod ON prod.id = price.product.id
             WHERE price.amount = :amount AND price.currency = :currency
             """)
-    List<Product> findAllByPrice(
-            @Param("amount") BigDecimal amount,
-            @Param("currency") Currency currency,
-            Pageable pageable
+    List<Product> findAllByPrice(@Param("amount") BigDecimal amount, @Param("currency") Currency currency, Pageable pageable
     );
 
     @Query("""
@@ -37,3 +34,4 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     List<Product> findAllByCategories(List<Long> categoryIds, Pageable pageable);
 
 }
+

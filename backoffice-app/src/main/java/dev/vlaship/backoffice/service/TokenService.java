@@ -2,7 +2,6 @@ package dev.vlaship.backoffice.service;
 
 import dev.vlaship.backoffice.security.OAuth2Properties;
 import lombok.RequiredArgsConstructor;
-import org.springframework.lang.NonNull;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
@@ -18,8 +17,7 @@ public class TokenService {
     private final JwtEncoder jwtEncoder;
     private final OAuth2Properties properties;
 
-    @NonNull
-    public Jwt generateToken(@NonNull String name) {
+    public Jwt generateToken(String name) {
         var now = Instant.now();
         var claims = JwtClaimsSet.builder()
                 .issuer("self")
