@@ -25,9 +25,6 @@ jobs:
       - name: Build Docker JVM Image
         run: docker build --file ./jvm.Dockerfile .
 
-      - name: Build Docker Native Image
-        run: docker build --file ./native.Dockerfile .
-
   build-and-push-docker-images:
     runs-on: ubuntu-latest
     if: github.event_name == 'push' && github.ref == 'refs/heads/master' # Run on push to master branch
@@ -46,7 +43,7 @@ jobs:
           username: ${{ github.repository_owner }}
           password: ${{ secrets.GHCR_PAT }}
 
-      - name: Build and Push Docker Native Image
+      - name: Build and Push Docker JVM Image
         run: |
-          docker build --file ./native.Dockerfile . --tag ghcr.io/${{ github.repository_owner }}/${{ github.event.repository.name }}:latest
+          docker build --file ./jvm.Dockerfile . --tag ghcr.io/${{ github.repository_owner }}/${{ github.event.repository.name }}:latest
           docker push ghcr.io/${{ github.repository_owner }}/${{ github.event.repository.name }}:latest

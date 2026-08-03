@@ -3,7 +3,6 @@ springdocWebVersion = "3.1.0"
 springBootVersion = "4.1.0"
 springDepManVersion = "1.1.7"
 kotlinGradlePluginVersion = "2.4.10"
-graalvmGradlePluginVersion = "1.1.6"
 gitPropertiesGradlePluginVersion = "4.0.1"
 preLiquibaseVersion = "2.0.0"
 findbugsVersion = "3.0.2"
@@ -26,7 +25,6 @@ preLiquibase = { module = "net.lbruun.springboot:preliquibase-spring-boot-starte
 springdocWeb = { module = "org.springdoc:springdoc-openapi-starter-webmvc-ui", version.ref = "springdocWebVersion" }
 jspecify = { module = "org.jspecify:jspecify", version.ref = "jspecifyVersion" }
 kotlin-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlinGradlePluginVersion" }
-graalvm-gradle-plugin = { module = "org.graalvm.buildtools.native:org.graalvm.buildtools.native.gradle.plugin", version.ref = "graalvmGradlePluginVersion" }
 spring-boot-gradle-plugin = { module = "org.springframework.boot:spring-boot-gradle-plugin", version.ref = "springBootVersion" }
 git-properties-gradle-plugin = { module = "com.gorylenko.gradle-git-properties:gradle-git-properties", version.ref = "gitPropertiesGradlePluginVersion" }
 benmanes-versions-gradle-plugin = { module = "io.github.ben-manes:gradle-versions-plugin", version.ref = "versionsPluginVersion" }
@@ -40,4 +38,3 @@ testcontainers-redis = { module = "com.redis:testcontainers-redis", version.ref 
 spring-boot = { id = "org.springframework.boot", version.ref = "springBootVersion" }
 spring-dependency-management = { id = "io.spring.dependency-management", version.ref = "springDepManVersion" }
 openapi-generator = { id = "org.openapi.generator", version.ref = "openapiGeneratorVersion" }
-graalvm-buildtools-native = { id = "org.graalvm.buildtools.native", version.ref = "graalvmGradlePluginVersion" }
