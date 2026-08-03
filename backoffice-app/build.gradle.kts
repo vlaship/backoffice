@@ -1,12 +1,12 @@
 plugins {
     id("java")
     id("org.springframework.boot")
+    id("org.springframework.boot.aot")
     id("io.spring.dependency-management")
     id("dev.vlaship.lombok")
     id("dev.vlaship.unpack")
     id("dev.vlaship.git-properties")
-    id("dev.vlaship.graalvm")
-    alias(libs.plugins.graalvm.buildtools.native)
+    id("dev.vlaship.test-coverage")
 }
 
 dependencies {
@@ -14,6 +14,9 @@ dependencies {
 
     // avoid warnings
     compileOnly(libs.findbugs)
+
+    // non-null annotations
+    compileOnly(libs.jspecify)
 
     // security
     implementation("org.springframework.boot:spring-boot-starter-security")
@@ -30,41 +33,53 @@ dependencies {
 
     // db
     runtimeOnly("org.postgresql:postgresql")
-    implementation("org.liquibase:liquibase-core")
     implementation(libs.preLiquibase)
+    implementation("org.springframework.boot:spring-boot-starter-liquibase")
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
 
     // cache
     implementation("org.springframework.boot:spring-boot-starter-cache")
     implementation("com.github.ben-manes.caffeine:caffeine")
+    implementation("org.springframework.boot:spring-boot-starter-data-redis")
 
-    // actuator
+    // actuator, tracing, metrics
     implementation("org.springframework.boot:spring-boot-starter-actuator")
-    implementation("io.micrometer:micrometer-tracing")
-    implementation("io.micrometer:micrometer-tracing-bridge-brave")
+    implementation("org.springframework.boot:spring-boot-micrometer-tracing-opentelemetry")
+    implementation("io.micrometer:micrometer-tracing-bridge-otel")
+    implementation("io.micrometer:micrometer-registry-prometheus")
+    implementation("io.opentelemetry:opentelemetry-exporter-otlp")
 
     // test
     testImplementation("org.springframework.boot:spring-boot-starter-test")
+    testImplementation("org.springframework.boot:spring-boot-webmvc-test")
+    testImplementation("org.springframework.boot:spring-boot-starter-data-jpa-test")
+    testImplementation("org.springframework.boot:spring-boot-starter-liquibase-test")
     testImplementation("org.springframework.security:spring-security-test")
+
+    testImplementation("org.springframework.boot:spring-boot-testcontainers")
+    testImplementation(libs.testcontainers)
+    testImplementation(libs.testcontainers.postgresql)
+    testImplementation(libs.testcontainers.redis)
+    testImplementation(libs.testcontainers.junit.jupiter)
+
+    testImplementation(libs.mapstruct)
 }
 
-tasks.named<Test>("test") {
-    useJUnitPlatform()
+springBoot {
+    mainClass.set("dev.vlaship.backoffice.App")
 }
 
-//graalvmNative {
-//    binaries {
-//        named("main") {
-////            imageName.set("app")
-////            useFatJar.set(true)
-//            sharedLibrary.set(false)
-//            mainClass.set("dev.vlaship.backoffice.App")
-//        }
-//    }
-//    binaries.all {
-////        buildArgs.add("--verbose")
-//        resources.autodetect()
-//    }
-////
-//    toolchainDetection.set(true)
-//}
+tasks.bootJar {
+    manifest {
+        attributes("Implementation-Version" to rootProject.version)
+    }
+}
+
+tasks.processResources {
+    filesMatching("application*.y*ml") {
+        filter(
+            org.apache.tools.ant.filters.ReplaceTokens::class,
+            "tokens" to mapOf("project.version" to rootProject.version.toString())
+        )
+    }
+}

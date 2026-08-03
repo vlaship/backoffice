@@ -1,0 +1,214 @@
+databaseChangeLog:
+  - changeSet:
+      id: testdata_01_users
+      author: test
+      context: test
+      changes:
+        - insert:
+            tableName: users
+            columns:
+              - column:
+                  name: name
+                  value: admin
+              - column:
+                  name: password
+                  # BCrypt of "password"
+                  value: $2a$10$dXJ3SW6G7P50lGmMkkmwe.20cQQubK3.HZWzG3YB1tlRy.fqvM/BG
+        - insert:
+            tableName: users
+            columns:
+              - column:
+                  name: name
+                  value: user
+              - column:
+                  name: password
+                  value: $2a$10$dXJ3SW6G7P50lGmMkkmwe.20cQQubK3.HZWzG3YB1tlRy.fqvM/BG
+
+  - changeSet:
+      id: testdata_02_categories
+      author: test
+      context: test
+      changes:
+        - insert:
+            tableName: categories
+            columns:
+              - column:
+                  name: name
+                  value: categ_1
+        - insert:
+            tableName: categories
+            columns:
+              - column:
+                  name: name
+                  value: categ_2
+              - column:
+                  name: parent_id
+                  valueNumeric: 1
+        - insert:
+            tableName: categories
+            columns:
+              - column:
+                  name: name
+                  value: categ_3
+              - column:
+                  name: parent_id
+                  valueNumeric: 1
+        - insert:
+            tableName: categories
+            columns:
+              - column:
+                  name: name
+                  value: categ_4
+              - column:
+                  name: parent_id
+                  valueNumeric: 2
+        - insert:
+            tableName: categories
+            columns:
+              - column:
+                  name: name
+                  value: categ_5
+              - column:
+                  name: parent_id
+                  valueNumeric: 2
+        - insert:
+            tableName: categories
+            columns:
+              - column:
+                  name: name
+                  value: categ_6
+              - column:
+                  name: parent_id
+                  valueNumeric: 3
+        - insert:
+            tableName: categories
+            columns:
+              - column:
+                  name: name
+                  value: categ_7
+              - column:
+                  name: parent_id
+                  valueNumeric: 3
+
+  - changeSet:
+      id: testdata_03_products
+      author: test
+      context: test
+      changes:
+        - insert:
+            tableName: products
+            columns:
+              - column:
+                  name: name
+                  value: prod_1
+              - column:
+                  name: price
+                  valueNumeric: 10.99
+        - insert:
+            tableName: products
+            columns:
+              - column:
+                  name: name
+                  value: prod_2
+              - column:
+                  name: price
+                  valueNumeric: 25.50
+        - insert:
+            tableName: products
+            columns:
+              - column:
+                  name: name
+                  value: prod_3
+              - column:
+                  name: price
+                  valueNumeric: 99.00
+
+  - changeSet:
+      id: testdata_04_warehouses
+      author: test
+      context: test
+      changes:
+        - insert:
+            tableName: warehouses
+            columns:
+              - column:
+                  name: name
+                  value: warehouse_1
+              - column:
+                  name: location
+                  value: New York
+        - insert:
+            tableName: warehouses
+            columns:
+              - column:
+                  name: name
+                  value: warehouse_2
+              - column:
+                  name: location
+                  value: Los Angeles
+
+  - changeSet:
+      id: testdata_04b_warehouse_product
+      author: test
+      context: test
+      changes:
+        - insert:
+            tableName: warehouse_product
+            columns:
+              - column:
+                  name: product_id
+                  valueNumeric: 1
+              - column:
+                  name: warehouse_id
+                  valueNumeric: 1
+        - insert:
+            tableName: warehouse_product
+            columns:
+              - column:
+                  name: product_id
+                  valueNumeric: 2
+              - column:
+                  name: warehouse_id
+                  valueNumeric: 1
+        - insert:
+            tableName: warehouse_product
+            columns:
+              - column:
+                  name: product_id
+                  valueNumeric: 3
+              - column:
+                  name: warehouse_id
+                  valueNumeric: 2
+
+  - changeSet:
+      id: testdata_05_category_product
+      author: test
+      context: test
+      changes:
+        - insert:
+            tableName: category_product
+            columns:
+              - column:
+                  name: product_id
+                  valueNumeric: 1
+              - column:
+                  name: category_id
+                  valueNumeric: 3
+        - insert:
+            tableName: category_product
+            columns:
+              - column:
+                  name: product_id
+                  valueNumeric: 2
+              - column:
+                  name: category_id
+                  valueNumeric: 3
+        - insert:
+            tableName: category_product
+            columns:
+              - column:
+                  name: product_id
+                  valueNumeric: 3
+              - column:
+                  name: category_id
+                  valueNumeric: 2

@@ -1,21 +1,21 @@
-openapi: 3.0.3
+openapi: 3.1.0
 
 info:
   title: Shop API
   description: API for Shop
-  version: 0.0.3
+  version: 0.0.4
 
 servers:
   - url: http://localhost:18080/service/api
     description: Generated server url
 
 paths:
-  /v1/product/{productId}/remove/price/{priceId}:
+  /v1/product/{productId}/remove/warehouse/{warehouseId}:
     put:
       tags:
         - product
-      summary: remove price from product
-      operationId: removePriceFromProduct
+      summary: remove warehouse from product
+      operationId: removeWarehouseFromProduct
       parameters:
         - name: productId
           in: path
@@ -23,7 +23,7 @@ paths:
           schema:
             type: integer
             format: int64
-        - name: priceId
+        - name: warehouseId
           in: path
           required: true
           schema:
@@ -76,12 +76,12 @@ paths:
         500:
           $ref: '#/components/responses/RequestError'
 
-  /v1/product/{productId}/add/price:
+  /v1/product/{productId}/add/warehouse/{warehouseId}:
     put:
       tags:
         - product
-      summary: add price to product
-      operationId: addPriceToProduct
+      summary: add warehouse to product
+      operationId: addWarehouseToProduct
       parameters:
         - name: productId
           in: path
@@ -89,8 +89,12 @@ paths:
           schema:
             type: integer
             format: int64
-      requestBody:
-        $ref: '#/components/requestBodies/PriceDto'
+        - name: warehouseId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
       responses:
         200:
           $ref: '#/components/responses/ProductResponse'
@@ -144,7 +148,7 @@ paths:
         - product
       operationId: updateProduct
       requestBody:
-        $ref: '#/components/requestBodies/ProductDto'
+        $ref: '#/components/requestBodies/ProductUpdateRequest'
       responses:
         200:
           $ref: '#/components/responses/ProductResponse'
@@ -159,16 +163,16 @@ paths:
         500:
           $ref: '#/components/responses/RequestError'
 
-  /v1/price/update:
+  /v1/warehouse/update:
     put:
       tags:
-        - price
-      operationId: updatePrice
+        - warehouse
+      operationId: updateWarehouse
       requestBody:
-        $ref: '#/components/requestBodies/PriceDto'
+        $ref: '#/components/requestBodies/WarehouseUpdateRequest'
       responses:
         200:
-          $ref: '#/components/responses/PriceResponse'
+          $ref: '#/components/responses/WarehouseResponse'
         400:
           $ref: '#/components/responses/RequestError'
         401:
@@ -186,7 +190,7 @@ paths:
         - category
       operationId: updateCategory
       requestBody:
-        $ref: '#/components/requestBodies/CategoryDto'
+        $ref: '#/components/requestBodies/CategoryUpdateRequest'
       responses:
         200:
           $ref: '#/components/responses/CategoryResponse'
@@ -208,10 +212,32 @@ paths:
       summary: create product
       operationId: createProduct
       requestBody:
-        $ref: '#/components/requestBodies/ProductCreationDto'
+        $ref: '#/components/requestBodies/ProductCreateRequest'
       responses:
         201:
           $ref: '#/components/responses/ProductResponse'
+        400:
+          $ref: '#/components/responses/RequestError'
+        401:
+          $ref: '#/components/responses/RequestError'
+        403:
+          $ref: '#/components/responses/RequestError'
+        404:
+          $ref: '#/components/responses/RequestError'
+        500:
+          $ref: '#/components/responses/RequestError'
+
+  /v1/warehouse/create:
+    post:
+      tags:
+        - warehouse
+      summary: create warehouse
+      operationId: createWarehouse
+      requestBody:
+        $ref: '#/components/requestBodies/WarehouseCreateRequest'
+      responses:
+        201:
+          $ref: '#/components/responses/WarehouseResponse'
         400:
           $ref: '#/components/responses/RequestError'
         401:
@@ -230,7 +256,7 @@ paths:
       summary: create category
       operationId: createCategory
       requestBody:
-        $ref: '#/components/requestBodies/CategoryDto'
+        $ref: '#/components/requestBodies/CategoryCreateRequest'
       responses:
         201:
           $ref: '#/components/responses/CategoryResponse'
@@ -319,16 +345,22 @@ paths:
     get:
       tags:
         - product
-      summary: find all products by price
-      operationId: getProductsByPrice
-      requestBody:
-        $ref: '#/components/requestBodies/PriceDto'
+      summary: find all products by price range
+      operationId: getProductsByPriceRange
       parameters:
-        - name: pageable
+        - name: from
           in: query
           required: true
           schema:
-            $ref: '#/components/schemas/Pageable'
+            type: number
+            minimum: 0
+        - name: to
+          in: query
+          required: true
+          schema:
+            type: number
+            minimum: 0
+        - $ref: '#/components/parameters/SortParam'
       responses:
         200:
           $ref: '#/components/responses/ProductsResponse'
@@ -355,11 +387,7 @@ paths:
           required: true
           schema:
             type: string
-        - name: pageable
-          in: query
-          required: true
-          schema:
-            $ref: '#/components/schemas/Pageable'
+        - $ref: '#/components/parameters/SortParam'
       responses:
         200:
           $ref: '#/components/responses/ProductsResponse'
@@ -380,14 +408,12 @@ paths:
         - product
       operationId: getProducts
       parameters:
-        - name: pageable
-          in: query
-          required: true
-          schema:
-            $ref: '#/components/schemas/Pageable'
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/SizeParam'
+        - $ref: '#/components/parameters/SortParam'
       responses:
         200:
-          $ref: '#/components/responses/ProductsResponse'
+          $ref: '#/components/responses/ProductPageResponse'
         400:
           $ref: '#/components/responses/RequestError'
         401:
@@ -412,11 +438,7 @@ paths:
           schema:
             type: integer
             format: int64
-        - name: pageable
-          in: query
-          required: true
-          schema:
-            $ref: '#/components/schemas/Pageable'
+        - $ref: '#/components/parameters/SortParam'
       responses:
         200:
           $ref: '#/components/responses/ProductsResponse'
@@ -431,11 +453,39 @@ paths:
         500:
           $ref: '#/components/responses/RequestError'
 
-  /v1/price/{id}:
+  /v1/product/warehouse/{warehouseId}:
     get:
       tags:
-        - price
-      operationId: getPriceById
+        - product
+      summary: find all products by warehouse
+      operationId: getProductsByWarehouseId
+      parameters:
+        - name: warehouseId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - $ref: '#/components/parameters/SortParam'
+      responses:
+        200:
+          $ref: '#/components/responses/ProductsResponse'
+        400:
+          $ref: '#/components/responses/RequestError'
+        401:
+          $ref: '#/components/responses/RequestError'
+        403:
+          $ref: '#/components/responses/RequestError'
+        404:
+          $ref: '#/components/responses/RequestError'
+        500:
+          $ref: '#/components/responses/RequestError'
+
+  /v1/warehouse/{id}:
+    get:
+      tags:
+        - warehouse
+      operationId: getWarehouseById
       parameters:
         - name: id
           in: path
@@ -445,7 +495,7 @@ paths:
             format: int64
       responses:
         200:
-          $ref: '#/components/responses/PriceResponse'
+          $ref: '#/components/responses/WarehouseResponse'
         400:
           $ref: '#/components/responses/RequestError'
         401:
@@ -457,23 +507,18 @@ paths:
         500:
           $ref: '#/components/responses/RequestError'
 
-  /v1/price/product:
+  /v1/warehouse/list:
     get:
       tags:
-        - price
-      summary: find all prices by product
-      operationId: getPricesByProduct
-      requestBody:
-        $ref: '#/components/requestBodies/ProductDto'
+        - warehouse
+      operationId: getWarehouses
       parameters:
-        - name: pageable
-          in: query
-          required: true
-          schema:
-            $ref: '#/components/schemas/Pageable'
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/SizeParam'
+        - $ref: '#/components/parameters/SortParam'
       responses:
         200:
-          $ref: '#/components/responses/PricesResponse'
+          $ref: '#/components/responses/WarehousePageResponse'
         400:
           $ref: '#/components/responses/RequestError'
         401:
@@ -485,12 +530,39 @@ paths:
         500:
           $ref: '#/components/responses/RequestError'
 
-  /v1/price/product/{productId}:
+  /v1/warehouse/name/{name}:
     get:
       tags:
-        - price
-      summary: find all prices by product
-      operationId: getPricesByProductId
+        - warehouse
+      summary: find all warehouses by name
+      operationId: getWarehousesByName
+      parameters:
+        - name: name
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: '#/components/parameters/SortParam'
+      responses:
+        200:
+          $ref: '#/components/responses/WarehousesResponse'
+        400:
+          $ref: '#/components/responses/RequestError'
+        401:
+          $ref: '#/components/responses/RequestError'
+        403:
+          $ref: '#/components/responses/RequestError'
+        404:
+          $ref: '#/components/responses/RequestError'
+        500:
+          $ref: '#/components/responses/RequestError'
+
+  /v1/warehouse/product/{productId}:
+    get:
+      tags:
+        - warehouse
+      summary: find all warehouses by product
+      operationId: getWarehousesByProductId
       parameters:
         - name: productId
           in: path
@@ -498,139 +570,10 @@ paths:
           schema:
             type: integer
             format: int64
-        - name: pageable
-          in: query
-          required: true
-          schema:
-            $ref: '#/components/schemas/Pageable'
+        - $ref: '#/components/parameters/SortParam'
       responses:
         200:
-          $ref: '#/components/responses/PricesResponse'
-        400:
-          $ref: '#/components/responses/RequestError'
-        401:
-          $ref: '#/components/responses/RequestError'
-        403:
-          $ref: '#/components/responses/RequestError'
-        404:
-          $ref: '#/components/responses/RequestError'
-        500:
-          $ref: '#/components/responses/RequestError'
-
-  /v1/price/list:
-    get:
-      tags:
-        - price
-      operationId: getPrices
-      parameters:
-        - name: pageable
-          in: query
-          required: true
-          schema:
-            $ref: '#/components/schemas/Pageable'
-      responses:
-        200:
-          $ref: '#/components/responses/PricesResponse'
-        400:
-          $ref: '#/components/responses/RequestError'
-        401:
-          $ref: '#/components/responses/RequestError'
-        403:
-          $ref: '#/components/responses/RequestError'
-        404:
-          $ref: '#/components/responses/RequestError'
-        500:
-          $ref: '#/components/responses/RequestError'
-
-  /v1/price/currency/{currency}:
-    get:
-      tags:
-        - price
-      summary: find all prices by currency
-      operationId: getPricesByCurrency
-      parameters:
-        - name: currency
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: pageable
-          in: query
-          required: true
-          schema:
-            $ref: '#/components/schemas/Pageable'
-      responses:
-        200:
-          $ref: '#/components/responses/PricesResponse'
-        400:
-          $ref: '#/components/responses/RequestError'
-        401:
-          $ref: '#/components/responses/RequestError'
-        403:
-          $ref: '#/components/responses/RequestError'
-        404:
-          $ref: '#/components/responses/RequestError'
-        500:
-          $ref: '#/components/responses/RequestError'
-
-  /v1/price/between:
-    get:
-      tags:
-        - price
-      summary: find all prices between
-      operationId: getPricesBetween
-      requestBody:
-        $ref: '#/components/requestBodies/BetweenPrice'
-      parameters:
-        - name: pageable
-          in: query
-          required: true
-          schema:
-            $ref: '#/components/schemas/Pageable'
-      responses:
-        200:
-          $ref: '#/components/responses/PricesResponse'
-        400:
-          $ref: '#/components/responses/RequestError'
-        401:
-          $ref: '#/components/responses/RequestError'
-        403:
-          $ref: '#/components/responses/RequestError'
-        404:
-          $ref: '#/components/responses/RequestError'
-        500:
-          $ref: '#/components/responses/RequestError'
-
-  /v1/price/between/{currency}/{from}/{to}:
-    get:
-      tags:
-        - price
-      summary: find all prices between and currency
-      operationId: getPricesBetweenAndCurrency
-      parameters:
-        - name: currency
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: from
-          in: path
-          required: true
-          schema:
-            type: number
-        - name: to
-          in: path
-          required: true
-          schema:
-            type: number
-        - name: pageable
-          in: query
-          required: true
-          schema:
-            $ref: '#/components/schemas/Pageable'
-      responses:
-        200:
-          $ref: '#/components/responses/PricesResponse'
+          $ref: '#/components/responses/WarehousesResponse'
         400:
           $ref: '#/components/responses/RequestError'
         401:
@@ -680,11 +623,7 @@ paths:
           required: true
           schema:
             type: string
-        - name: pageable
-          in: query
-          required: true
-          schema:
-            $ref: '#/components/schemas/Pageable'
+        - $ref: '#/components/parameters/SortParam'
       responses:
         200:
           $ref: '#/components/responses/CategoriesResponse'
@@ -705,14 +644,12 @@ paths:
         - category
       operationId: getCategories
       parameters:
-        - name: pageable
-          in: query
-          required: true
-          schema:
-            $ref: '#/components/schemas/Pageable'
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/SizeParam'
+        - $ref: '#/components/parameters/SortParam'
       responses:
         200:
-          $ref: '#/components/responses/CategoriesResponse'
+          $ref: '#/components/responses/CategoryPageResponse'
         400:
           $ref: '#/components/responses/RequestError'
         401:
@@ -737,8 +674,8 @@ paths:
             type: integer
             format: int64
       responses:
-        200:
-          description: Ok
+        204:
+          description: No Content
         400:
           $ref: '#/components/responses/RequestError'
         401:
@@ -750,11 +687,11 @@ paths:
         500:
           $ref: '#/components/responses/RequestError'
 
-  /v1/price/delete/{id}:
+  /v1/warehouse/delete/{id}:
     delete:
       tags:
-        - price
-      operationId: deletePrice
+        - warehouse
+      operationId: deleteWarehouse
       parameters:
         - name: id
           in: path
@@ -763,8 +700,8 @@ paths:
             type: integer
             format: int64
       responses:
-        200:
-          description: Ok
+        204:
+          description: No Content
         400:
           $ref: '#/components/responses/RequestError'
         401:
@@ -789,8 +726,8 @@ paths:
             type: integer
             format: int64
       responses:
-        200:
-          description: Ok
+        204:
+          description: No Content
         400:
           $ref: '#/components/responses/RequestError'
         401:
@@ -807,36 +744,42 @@ components:
   ## Request Bodies
   #############################################
   requestBodies:
-    PriceDto:
+    WarehouseCreateRequest:
       required: true
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/PriceDto'
-    BetweenPrice:
+            $ref: '#/components/schemas/WarehouseCreateRequest'
+    WarehouseUpdateRequest:
       required: true
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/BetweenPrice'
-    ProductDto:
+            $ref: '#/components/schemas/WarehouseUpdateRequest'
+    ProductUpdateRequest:
       required: true
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/ProductDto'
-    CategoryDto:
+            $ref: '#/components/schemas/ProductUpdateRequest'
+    CategoryCreateRequest:
       required: true
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/CategoryDto'
-    ProductCreationDto:
+            $ref: '#/components/schemas/CategoryCreateRequest'
+    CategoryUpdateRequest:
       required: true
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/ProductCreationDto'
+            $ref: '#/components/schemas/CategoryUpdateRequest'
+    ProductCreateRequest:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ProductCreateRequest'
     SignupRequest:
       required: true
       content:
@@ -851,6 +794,37 @@ components:
             $ref: '#/components/schemas/LoginRequest'
 
   #############################################
+  ## Parameters
+  #############################################
+  parameters:
+    PageParam:
+      name: page
+      in: query
+      required: false
+      schema:
+        type: integer
+        default: 0
+        minimum: 0
+    SizeParam:
+      name: size
+      in: query
+      required: false
+      schema:
+        type: integer
+        default: 20
+        minimum: 1
+        maximum: 100
+    SortParam:
+      name: sort
+      in: query
+      required: false
+      schema:
+        type: array
+        items:
+          type: string
+      example: ["name,asc"]
+
+  #############################################
   ## Responses
   #############################################
   responses:
@@ -859,7 +833,7 @@ components:
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/CategoryDto'
+            $ref: '#/components/schemas/CategoryResponse'
     CategoriesResponse:
       description: Categories
       content:
@@ -867,14 +841,14 @@ components:
           schema:
             type: array
             items:
-              $ref: '#/components/schemas/CategoryDto'
+              $ref: '#/components/schemas/CategoryResponse'
 
     ProductResponse:
       description: Product
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/ProductDto'
+            $ref: '#/components/schemas/ProductResponse'
     ProductsResponse:
       description: Products
       content:
@@ -882,22 +856,22 @@ components:
           schema:
             type: array
             items:
-              $ref: '#/components/schemas/ProductDto'
+              $ref: '#/components/schemas/ProductResponse'
 
-    PriceResponse:
-      description: Price
+    WarehouseResponse:
+      description: Warehouse
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/PriceDto'
-    PricesResponse:
-      description: Prices
+            $ref: '#/components/schemas/WarehouseResponse'
+    WarehousesResponse:
+      description: Warehouses
       content:
         application/json:
           schema:
             type: array
             items:
-              $ref: '#/components/schemas/PriceDto'
+              $ref: '#/components/schemas/WarehouseResponse'
 
     LoginResponse:
       description: Login
@@ -905,6 +879,27 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/LoginResponse'
+
+    ProductPageResponse:
+      description: Product Page
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ProductPage'
+
+    WarehousePageResponse:
+      description: Warehouse Page
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/WarehousePage'
+
+    CategoryPageResponse:
+      description: Category Page
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/CategoryPage'
 
     RequestError:
       description: Request Error
@@ -920,14 +915,84 @@ components:
     # Spring
     ProblemDetail:
       type: object
-    Pageable:
+
+    ProductPage:
       type: object
       properties:
-        dump:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductResponse'
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+        number:
+          type: integer
+        size:
+          type: integer
+        first:
+          type: boolean
+        last:
+          type: boolean
+        numberOfElements:
+          type: integer
+        empty:
           type: boolean
 
-    # DTO Business
-    ProductDto:
+    WarehousePage:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/WarehouseResponse'
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+        number:
+          type: integer
+        size:
+          type: integer
+        first:
+          type: boolean
+        last:
+          type: boolean
+        numberOfElements:
+          type: integer
+        empty:
+          type: boolean
+
+    CategoryPage:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/CategoryResponse'
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+        number:
+          type: integer
+        size:
+          type: integer
+        first:
+          type: boolean
+        last:
+          type: boolean
+        numberOfElements:
+          type: integer
+        empty:
+          type: boolean
+
+    # Response DTOs
+    ProductResponse:
       required:
         - id
         - name
@@ -938,7 +1003,12 @@ components:
           format: int64
         name:
           type: string
-        prices:
+          minLength: 1
+          pattern: '^\S.*$'
+        price:
+          minimum: 0
+          type: number
+        warehouses:
           type: array
           items:
             type: integer
@@ -949,27 +1019,31 @@ components:
             type: integer
             format: int64
 
-    PriceDto:
+    WarehouseResponse:
       required:
-        - amount
-        - currency
         - id
+        - name
+        - location
       type: object
       properties:
         id:
           type: integer
           format: int64
-        currency:
-          maxLength: 3
-          minLength: 3
+        name:
           type: string
-        amount:
-          type: number
-        productId:
-          type: integer
-          format: int64
+          minLength: 1
+          pattern: '^\S.*$'
+        location:
+          type: string
+          minLength: 1
+          pattern: '^\S.*$'
+        products:
+          type: array
+          items:
+            type: integer
+            format: int64
 
-    CategoryDto:
+    CategoryResponse:
       required:
         - id
         - name
@@ -980,6 +1054,8 @@ components:
           format: int64
         name:
           type: string
+          minLength: 1
+          pattern: '^\S.*$'
         products:
           type: array
           items:
@@ -994,41 +1070,108 @@ components:
             type: integer
             format: int64
 
-    ProductCreationDto:
+    # Request DTOs - Product
+    ProductCreateRequest:
       required:
-        - amount
+        - price
         - categoryId
-        - currency
         - name
       type: object
       properties:
-        currency:
-          maxLength: 3
-          minLength: 3
-          type: string
-        amount:
+        price:
+          minimum: 0
           type: number
         name:
           type: string
+          minLength: 1
+          pattern: '^\S.*$'
         categoryId:
           type: integer
           format: int64
 
-    BetweenPrice:
+    ProductUpdateRequest:
       required:
-        - currency
-        - from
-        - to
+        - id
+        - name
+        - price
       type: object
       properties:
-        from:
-          type: number
-        to:
-          type: number
-        currency:
-          maxLength: 3
-          minLength: 3
+        id:
+          type: integer
+          format: int64
+        name:
           type: string
+          minLength: 1
+          pattern: '^\S.*$'
+        price:
+          minimum: 0
+          type: number
+
+    # Request DTOs - Category
+    CategoryCreateRequest:
+      required:
+        - name
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          pattern: '^\S.*$'
+        parentId:
+          type: integer
+          format: int64
+
+    CategoryUpdateRequest:
+      required:
+        - id
+        - name
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+          minLength: 1
+          pattern: '^\S.*$'
+        parentId:
+          type: integer
+          format: int64
+
+    # Request DTOs - Warehouse
+    WarehouseCreateRequest:
+      required:
+        - name
+        - location
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          pattern: '^\S.*$'
+        location:
+          type: string
+          minLength: 1
+          pattern: '^\S.*$'
+
+    WarehouseUpdateRequest:
+      required:
+        - id
+        - name
+        - location
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+          minLength: 1
+          pattern: '^\S.*$'
+        location:
+          type: string
+          minLength: 1
+          pattern: '^\S.*$'
 
     # DTO Auth
     SignupRequest:
@@ -1039,8 +1182,12 @@ components:
       properties:
         username:
           type: string
+          minLength: 1
+          pattern: '^\S.*$'
         password:
           type: string
+          minLength: 1
+          pattern: '^\S.*$'
     LoginRequest:
       required:
         - password

@@ -2,44 +2,121 @@ services:
 
   ### database
   postgres:
-    image: postgres:16
+    image: postgres:18-alpine
+    restart: unless-stopped
     environment:
       POSTGRES_USER: ${DB_USER}
       POSTGRES_PASSWORD: ${DB_PASS}
       POSTGRES_DB: ${DB_NAME}
+    healthcheck:
+      test: pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB
+      interval: 10s
+      timeout: 5s
+      start_period: 10s
+      retries: 5
     ports:
       - "5432:5432"
 
-  ### native
-#  native-api:
-#    build:
-#      context: .
-#      dockerfile: native.Dockerfile
-#    restart: no
-#    ports:
-#      - "8080:8080"
-#    depends_on:
-#      - postgres
-#    environment:
-#      DB_HOST: postgres
-#      DB_PORT: 5432
-#      DB_USER: ${DB_USER}
-#      DB_PASS: ${DB_PASS}
-#      DB_NAME: ${DB_NAME}
-#      SERVER_PORT: 8080
-#      JWT_SECRET: ${JWT_SECRET}
-#      JWT_TTL: ${JWT_TTL}
-
-  ### jvm
-  jvm-api:
-    build:
-      context: .
-      dockerfile: jvm.Dockerfile
+  ### tracing
+  tempo:
+    image: grafana/tempo:latest
     restart: unless-stopped
     ports:
-      - "18080:18080"
+      - "3200:3200"
+      - "4317:4317"
+      - "4318:4318"
+    volumes:
+      - ./docker/tempo/tempo.yaml:/etc/tempo.yaml
+    command: ["-config.file=/etc/tempo.yaml"]
+
+  ### metrics
+  prometheus:
+    image: prom/prometheus:latest
+    restart: unless-stopped
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./docker/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+    depends_on:
+      - app
+
+  ### postgres metrics
+  postgres_exporter:
+    image: prometheuscommunity/postgres-exporter:latest
+    restart: unless-stopped
+    environment:
+      DATA_SOURCE_NAME: "postgresql://${DB_USER}:${DB_PASS}@postgres:5432/${DB_NAME}?sslmode=disable"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  ### visualization
+  grafana:
+    image: grafana/grafana:latest
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Admin
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_USER=${DB_USER}
+      - DB_PASS=${DB_PASS}
+      - DB_NAME=${DB_NAME}
+      - DB_SCHEMA=${DB_SCHEMA}
+    volumes:
+      - ./docker/grafana/provisioning:/etc/grafana/provisioning
+    depends_on:
+      - prometheus
+      - tempo
+      - postgres_exporter
+      - redis_exporter
+
+  ### cache
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  ### redis metrics
+  redis_exporter:
+    image: oliver006/redis_exporter:latest
+    restart: unless-stopped
+    environment:
+      REDIS_ADDR: redis:6379
+    ports:
+      - "9121:9121"
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  ### app
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        DOCKER_BUILDKIT: 1
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/service/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
     depends_on:
       - postgres
+      - tempo
+      - redis
     environment:
       DB_HOST: postgres
       DB_PORT: 5432
@@ -47,7 +124,22 @@ services:
       DB_PASS: ${DB_PASS}
       DB_NAME: ${DB_NAME}
       DB_SCHEMA: ${DB_SCHEMA}
-      SERVER_PORT: 18080
-      JWT_SECRET: ${JWT_SECRET}
-      JWT_TTL: ${JWT_TTL}
-      APP_NAME: ${APP_NAME}
+      SERVER_PORT: 8080
+      JWT_TTL: ${JWT_TTL:-PT1H}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      TEMPO_ENDPOINT: http://tempo:4318/v1/traces
+      JAVA_TOOL_OPTIONS: >-
+        -Dspring.aot.enabled=true
+        -XX:MaxRAMPercentage=75.0
+        -XX:+UseZGC
+        -XX:+UnlockExperimentalVMOptions
+        -XX:+UseCompactObjectHeaders
+        -XX:+ExitOnOutOfMemoryError
+        -XX:+HeapDumpOnOutOfMemoryError
+        -XX:HeapDumpPath=/tmp/heapdump.hprof
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 1G

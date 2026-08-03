@@ -1,0 +1,159 @@
+application:
+  title: backoffice-app
+
+spring:
+  application:
+    name: ${application.title}
+  # ===============================
+  # = VIRTUAL THREADS
+  # ===============================
+  threads:
+    virtual:
+      enabled: true
+  # ===============================
+  # = REDIS
+  # ===============================
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+  # ===============================
+  # = DATASOURCE
+  # ===============================
+  datasource:
+    name: back-office
+    url: jdbc:postgresql://${DB_HOST}:${DB_PORT}/${DB_NAME}
+    username: ${DB_USER}
+    password: ${DB_PASS}
+    driverClassName: org.postgresql.Driver
+    hikari:
+      pool-name: BackofficeHikariPool
+#      auto-commit: false
+      minimum-idle: 10
+      maximum-pool-size: 20
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+      leak-detection-threshold: 60000
+      data-source-properties:
+        cachePrepStmts: true
+        prepStmtCacheSize: 250
+        prepStmtCacheSqlLimit: 2048
+        reWriteBatchedInserts: true
+  # ===============================
+  # = LIQUIBASE
+  # ===============================
+  liquibase:
+    enabled: true
+    default-schema: ${DB_SCHEMA}
+    change-log: classpath:db/changelog/db.changelog.yaml
+  # ===============================
+  # = JPA / HIBERNATE
+  # ===============================
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        show_sql: false
+        format_sql: true
+        use_sql_comments: true
+        default_schema: ${DB_SCHEMA}
+        jdbc:
+          fetch_size: 50
+# ===============================
+# = ACTUATOR
+# ===============================
+info:
+  app:
+    version: '@project.version@'
+management:
+  endpoints:
+    web:
+      exposure:
+        include: '*'
+  endpoint:
+    health:
+      show-details: always
+  tracing:
+    sampling:
+      probability: 1.0
+  observations:
+    annotations:
+      enabled: true
+  opentelemetry:
+    tracing:
+      export:
+        otlp:
+          endpoint: ${TEMPO_ENDPOINT:http://localhost:4318/v1/traces}
+          transport: http
+  metrics:
+    tags:
+      application: ${spring.application.name}
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+        backoffice.facade: true
+# ===============================
+# = SERVER
+# ===============================
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+server:
+  port: ${SERVER_PORT:8080}
+  servlet:
+    context-path: /service
+# ===============================
+# = LOGGING
+# ===============================
+logging:
+  pattern:
+    console: "%clr(%d{HH:mm:ss.SSS}){faint} %clr(%5p) %clr([${spring.application.name:},%X{traceId:-},%X{spanId:-}]){cyan} %clr([%15.15t]){faint} %clr(%-40.40logger{39}){magenta} %clr(%M:%L){yellow} %clr(:){faint} %m%n%wEx"
+  level:
+    root: info
+    sql: info
+    web: info
+    dev.vlaship.backoffice: debug
+    org.springframework.web.servlet.handler.HandlerMappingIntrospector: error
+# ===============================
+# = OAuth2
+# ===============================
+oauth2:
+  rsa:
+    private-key: classpath:certs/private-key.pem
+    public-key: classpath:certs/public-key.pem
+  expiration: ${JWT_TTL:PT1H}
+# ===============================
+# = Clients
+# ===============================
+client:
+  base-url: http://localhost:8080/service
+  path: /api
+  apache-http-client:
+    connection-timeout: 10s
+    socket-timeout: 60s
+    response-timeout: 60s
+    pooling:
+      max-total: 200
+      default-max-per-route: 100
+    retry:
+      count: 3
+      interval: 10
+# ===============================
+# = CACHE
+# ===============================
+cache:
+  entries:
+    products:
+      l1-ttl: 10s
+      l2-ttl: 5m
+    categories:
+      l1-ttl: 10s
+      l2-ttl: 5m
+    warehouses:
+      l1-ttl: 10s
+      l2-ttl: 5m

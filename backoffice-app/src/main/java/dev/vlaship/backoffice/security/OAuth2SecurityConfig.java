@@ -44,16 +44,11 @@ public class OAuth2SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(req -> req
                         .requestMatchers(
-                                // redirect to swagger
                                 "/",
-                                // OpenAPI
                                 "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**",
-                                // Actuator
                                 "/actuator/**",
-                                // Auth
                                 "/v1/auth/**"
                         ).permitAll()
-                        // other requests have to be authenticated
                         .anyRequest().authenticated()
                 )
                 .oauth2ResourceServer(oauth2 -> oauth2
@@ -79,8 +74,7 @@ public class OAuth2SecurityConfig {
 
     @Bean
     public AuthenticationManager authenticationProvider() {
-        var authProvider = new DaoAuthenticationProvider();
-        authProvider.setUserDetailsService(userDetailsService);
+        var authProvider = new DaoAuthenticationProvider(userDetailsService);
         authProvider.setPasswordEncoder(encoder());
         return new ProviderManager(authProvider);
     }

@@ -16,7 +16,7 @@ COPY ${UNPACKED}/BOOT-INF/classes /upacked/app
 
 ### Run stage
 # Create a minimal production image
-FROM azul/zulu-openjdk-alpine:21-jre-headless
+FROM azul/zulu-openjdk-alpine:25-jre-headless
 
 # Set the working directory inside the container
 WORKDIR /app

@@ -9,7 +9,6 @@ plugins {
 
 dependencies {
     implementation(libs.springdocWeb)
-    implementation(libs.springdocData)
     implementation("jakarta.validation:jakarta.validation-api")
     implementation("jakarta.annotation:jakarta.annotation-api")
     implementation(libs.jackson.databind.nullable)
@@ -17,13 +16,14 @@ dependencies {
     implementation (libs.swagger.annotations)
     implementation("org.springframework:spring-web")
     implementation("org.springframework:spring-context")
+    implementation("org.springframework.data:spring-data-commons")
     implementation("org.hibernate.validator:hibernate-validator")
 }
 
 openApiGenerate {
     generatorName = "spring"
     library = "spring-cloud"
-    inputSpec = "$rootDir/backoffice-api/api.yaml"
+    inputSpec = layout.projectDirectory.file("api.yaml")
     apiPackage = "dev.vlaship.backoffice.api"
     modelPackage = "dev.vlaship.backoffice.dto"
     generateModelDocumentation = false
@@ -39,11 +39,12 @@ openApiGenerate {
         "performBeanValidation" to "true",
         "generateSupportFiles" to "false",
         "gradleBuildFile" to "false",
-        "documentationProvider" to "none",
+        "documentationProvider" to "springdoc",
+        "useResponseEntity" to "false",
+        "containerDefaultToNull" to "true",
     )
     schemaMappings = mapOf(
         "ProblemDetail" to "org.springframework.http.ProblemDetail",
-        "Pageable" to "org.springframework.data.domain.Pageable",
     )
 }
 
@@ -52,3 +53,6 @@ sourceSets.getByName("main").java.srcDirs("${project.layout.buildDirectory.get()
 tasks.named<JavaCompile>("compileJava") {
     dependsOn("openApiGenerate")
 }
+
+tasks.named("bootJar") { enabled = false }
+tasks.named("jar") { enabled = true }

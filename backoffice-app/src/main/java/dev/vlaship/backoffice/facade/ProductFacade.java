@@ -1,170 +1,119 @@
 package dev.vlaship.backoffice.facade;
 
+import io.micrometer.core.annotation.Timed;
+import io.micrometer.observation.annotation.Observed;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.lang.NonNull;
-import dev.vlaship.backoffice.dto.PriceDto;
-import dev.vlaship.backoffice.dto.ProductDto;
-import dev.vlaship.backoffice.dto.ProductCreationDto;
+import dev.vlaship.backoffice.dto.ProductResponse;
+import dev.vlaship.backoffice.dto.ProductCreateRequest;
+import dev.vlaship.backoffice.dto.ProductUpdateRequest;
 import dev.vlaship.backoffice.exception.DeleteException;
-import dev.vlaship.backoffice.model.Category;
-import dev.vlaship.backoffice.model.Price;
-import dev.vlaship.backoffice.model.Product;
-import dev.vlaship.backoffice.mapper.PriceMapper;
 import dev.vlaship.backoffice.mapper.ProductMapper;
-import dev.vlaship.backoffice.service.impl.PriceService;
-import dev.vlaship.backoffice.service.impl.ProductService;
+import dev.vlaship.backoffice.metrics.BusinessMetrics;
+import dev.vlaship.backoffice.service.CategoryService;
+import dev.vlaship.backoffice.service.ProductService;
+import dev.vlaship.backoffice.service.WarehouseService;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @Slf4j
 @Service
 @Transactional
 @RequiredArgsConstructor
+@Timed("backoffice.facade")
+@Observed(name = "product.facade")
 public class ProductFacade {
 
-    private final CategoryFacade categoryFacade;
+    private final CategoryService categoryService;
+    private final WarehouseService warehouseService;
     private final ProductMapper mapper;
     private final ProductService service;
-    private final PriceMapper priceMapper;
-    private final PriceService priceService;
+    private final BusinessMetrics metrics;
 
-    @NonNull
-    public List<ProductDto> findAll(
-            @NonNull Long categoryId,
-            @NonNull Pageable pageable
-    ) {
-        return service.findAll(List.of(categoryFacade.get(categoryId)), pageable).stream()
-                .map(mapper::map)
-                .toList();
+    public Page<ProductResponse> findAll(Pageable pageable) {
+        return service.findAll(pageable).map(mapper::toDto);
     }
 
-    @NonNull
-    public List<ProductDto> findAll(
-            @NonNull String name,
-            @NonNull Pageable pageable
-    ) {
-        return service.findAll(name, pageable).stream()
-                .map(mapper::map)
-                .toList();
+    public List<ProductResponse> findAll(Long categoryId, Sort sort) {
+        return service.findAll(categoryId, sort).stream().map(mapper::toDto).toList();
     }
 
-    @NonNull
-    public List<ProductDto> findAll(
-            @NonNull PriceDto priceDto,
-            @NonNull Pageable pageable
-    ) {
-        return service.findAll(priceDto.getAmount(), priceDto.getCurrency(), pageable).stream()
-                .map(mapper::map)
-                .toList();
+    public List<ProductResponse> findAll(String name, Sort sort) {
+        return service.findAll(name, sort).stream().map(mapper::toDto).toList();
     }
 
-    @NonNull
-    public ProductDto create(@NonNull ProductCreationDto productCreationDto) {
-        final Category category = categoryFacade.get(productCreationDto.getCategoryId());
-        final Product converted = mapper.map(productCreationDto, category);
-
-        final Product saved = service.save(converted);
-        return mapper.map(saved);
+    public List<ProductResponse> findAllByPriceRange(BigDecimal from, BigDecimal to, Sort sort) {
+        return service.findAllByPriceRange(from, to, sort).stream().map(mapper::toDto).toList();
     }
 
-    @NonNull
-    public ProductDto add(
-            @NonNull PriceDto priceDto,
-            @NonNull Long productId
-    ) {
-        final Product found = get(productId);
-        final Price price = priceMapper.map(priceDto);
-
-        found.getPrices().add(price);
-        price.setProduct(found);
-        final Product saved = service.save(found);
-        return mapper.map(saved);
+    public List<ProductResponse> findAllByWarehouse(Long warehouseId, Sort sort) {
+        return service.findAllByWarehouse(warehouseId, sort).stream().map(mapper::toDto).toList();
     }
 
-    @NonNull
-    public ProductDto add(
-            @NonNull Long categoryId,
-            @NonNull Long productId
-    ) {
-        final Category category = categoryFacade.get(categoryId);
-        final Product found = get(productId);
+    public ProductResponse create(ProductCreateRequest productCreateRequest) {
+        var category = categoryService.find(productCreateRequest.getCategoryId());
+        var converted = mapper.toEntity(productCreateRequest, category);
+        var saved = service.save(converted);
+        metrics.productCreated();
+        return mapper.toDto(saved);
+    }
 
+    public ProductResponse addWarehouse(Long warehouseId, Long productId) {
+        var warehouse = warehouseService.find(warehouseId);
+        var found = service.find(productId);
+        found.getWarehouses().add(warehouse);
+        return mapper.toDto(service.save(found));
+    }
+
+    public ProductResponse addCategory(Long categoryId, Long productId) {
+        var category = categoryService.find(categoryId);
+        var found = service.find(productId);
         found.getCategories().add(category);
-
-        final Product saved = service.save(found);
-        return mapper.map(saved);
+        return mapper.toDto(service.save(found));
     }
 
-    @NonNull
-    public ProductDto removeCategory(
-            @NonNull Long categoryId,
-            @NonNull Long productId
-    ) {
-        final Product found = get(productId);
-
+    public ProductResponse removeCategory(Long categoryId, Long productId) {
+        var found = service.find(productId);
         if (found.getCategories().size() < 2) {
             throw new DeleteException("last Category in Product");
         }
-
-        final Category category = categoryFacade.get(categoryId);
+        var category = categoryService.find(categoryId);
         found.getCategories().remove(category);
-
-        final Product saved = service.save(found);
-        return mapper.map(saved);
+        return mapper.toDto(service.save(found));
     }
 
-    @NonNull
-    public ProductDto removePrice(
-            @NonNull Long priceId,
-            @NonNull Long productId
-    ) {
-        final Product found = get(productId);
-
-        if (found.getPrices().size() < 2) {
-            throw new DeleteException("last Price in Product");
-        }
-
-        final Price price = priceService.get(priceId);
-        found.getPrices().remove(price);
-
-        final Product saved = service.save(found);
-        return mapper.map(saved);
+    public ProductResponse removeWarehouse(Long warehouseId, Long productId) {
+        var found = service.find(productId);
+        var warehouse = warehouseService.find(warehouseId);
+        found.getWarehouses().remove(warehouse);
+        return mapper.toDto(service.save(found));
     }
 
-    @NonNull
-    public Product get(@NonNull Long id) {
-        return service.find(id);
+    @CacheEvict(value = "products", key = "#dto.id")
+    public ProductResponse update(ProductUpdateRequest dto) {
+        var product = service.find(dto.getId());
+        mapper.updateEntity(dto, product);
+        var result = mapper.toDto(service.save(product));
+        metrics.productUpdated();
+        return result;
     }
 
-    @NonNull
-    private Product get(@NonNull ProductDto d) {
-        return get(d.getId());
+    @CacheEvict(value = "products", key = "#id")
+    public void delete(Long id) {
+        service.delete(service.find(id));
+        metrics.productDeleted();
     }
 
-    @NonNull
-    public ProductDto update(@NonNull ProductDto dto) {
-        var m = mapper.merge(dto, get(dto));
-        var saved = service.save(m);
-        return mapper.map(saved);
-    }
-
-    @NonNull
-    public void delete(@NonNull Long id) {
-        var m = get(id);
-        service.delete(m);
-    }
-
-    @NonNull
-    public ProductDto find(@NonNull Long id) {
-        return mapper.map(service.find(id));
-    }
-
-    @NonNull
-    public List<ProductDto> findAll(@NonNull Pageable pageable) {
-        return service.findAll(pageable).stream().map(mapper::map).toList();
+    @Cacheable("products")
+    public ProductResponse find(Long id) {
+        return mapper.toDto(service.find(id));
     }
 }

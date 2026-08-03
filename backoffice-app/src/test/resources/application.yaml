@@ -1,0 +1,65 @@
+spring:
+  application:
+    name: backoffice-app-test
+
+  # Datasource — placeholder values overridden at runtime by @ServiceConnection
+  datasource:
+    url: jdbc:postgresql://localhost:5432/testdb
+    username: test
+    password: test
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      auto-commit: true
+
+  # Liquibase — run schema migrations + test data (context: test)
+  liquibase:
+    enabled: true
+    default-schema: public
+    change-log: classpath:db/changelog/db.changelog-test.yaml
+    contexts: test
+
+  # JPA — validate against Liquibase-created schema (same as production)
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: true
+        default_schema: public
+
+oauth2:
+  rsa:
+    private-key: classpath:certs/private-key.pem
+    public-key: classpath:certs/public-key.pem
+  expiration: PT1H
+
+client:
+  base-url: http://localhost:8080/service
+  path: /api
+  apache-http-client:
+    connection-timeout: 10s
+    socket-timeout: 60s
+    pooling:
+      max-total: 200
+      default-max-per-route: 100
+    retry:
+      count: 3
+      interval: 10
+
+server:
+  port: 0
+  servlet:
+    context-path: /service
+
+cache:
+  entries:
+    products:
+      l1-ttl: 10s
+      l2-ttl: 5m
+    categories:
+      l1-ttl: 10s
+      l2-ttl: 5m
+    warehouses:
+      l1-ttl: 10s
+      l2-ttl: 5m

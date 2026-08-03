@@ -14,3 +14,9 @@ out/
 *private.env*
 .env
 *.log
+.output.txt
+*.pem
+.kiro/
+nul
+.claude/
+CLAUDE.md

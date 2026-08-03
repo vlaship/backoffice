@@ -1,16 +1,17 @@
 package dev.vlaship.backoffice.controller;
 
 import dev.vlaship.backoffice.api.ProductApi;
-import lombok.RequiredArgsConstructor;
-import org.springframework.http.ResponseEntity;
-import dev.vlaship.backoffice.dto.PriceDto;
-import dev.vlaship.backoffice.dto.ProductDto;
-import dev.vlaship.backoffice.dto.ProductCreationDto;
+import dev.vlaship.backoffice.dto.ProductPage;
+import dev.vlaship.backoffice.dto.ProductResponse;
+import dev.vlaship.backoffice.dto.ProductCreateRequest;
+import dev.vlaship.backoffice.dto.ProductUpdateRequest;
 import dev.vlaship.backoffice.facade.ProductFacade;
-import org.springframework.data.domain.Pageable;
-import org.springframework.web.bind.annotation.*;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.web.bind.annotation.RestController;
 
-import java.net.URI;
+import java.math.BigDecimal;
 import java.util.List;
 
 @RestController
@@ -20,64 +21,102 @@ public class ProductController implements ProductApi {
     private final ProductFacade facade;
 
     @Override
-    public ResponseEntity<ProductDto> addCategoryToProduct(Long productId, Long categoryId) {
-        return ResponseEntity.ok(facade.add(categoryId, productId));
+    public ProductResponse addCategoryToProduct(Long productId, Long categoryId) {
+        return facade.addCategory(categoryId, productId);
     }
 
     @Override
-    public ResponseEntity<ProductDto> addPriceToProduct(Long productId, PriceDto priceDto) {
-        return ResponseEntity.ok(facade.add(priceDto, productId));
+    public ProductResponse addWarehouseToProduct(Long productId, Long warehouseId) {
+        return facade.addWarehouse(warehouseId, productId);
     }
 
     @Override
-    public ResponseEntity<ProductDto> createProduct(ProductCreationDto productCreationDto) {
-        var dto = facade.create(productCreationDto);
-        return ResponseEntity.created(URI.create("/product/" + dto.getId())).body(dto);
+    public ProductResponse createProduct(ProductCreateRequest productCreateRequest) {
+        return facade.create(productCreateRequest);
     }
 
     @Override
-    public ResponseEntity<Void> deleteProduct(Long id) {
+    public void deleteProduct(Long id) {
         facade.delete(id);
-        return ResponseEntity.ok().build();
     }
 
     @Override
-    public ResponseEntity<ProductDto> getProductById(Long id) {
-        return ResponseEntity.ok(facade.find(id));
+    public ProductResponse getProductById(Long id) {
+        return facade.find(id);
     }
 
     @Override
-    public ResponseEntity<List<ProductDto>> getProducts(Pageable pageable) {
-        return ResponseEntity.ok(facade.findAll(pageable));
+    public ProductPage getProducts(Integer page, Integer size, List<String> sort) {
+        var result = facade.findAll(PageRequest.of(
+            page != null ? page : 0,
+            size != null ? size : 20,
+            parseSort(sort)
+        ));
+        return new ProductPage()
+            .content(result.getContent())
+            .totalElements(result.getTotalElements())
+            .totalPages(result.getTotalPages())
+            .number(result.getNumber())
+            .size(result.getSize())
+            .first(result.isFirst())
+            .last(result.isLast())
+            .numberOfElements(result.getNumberOfElements())
+            .empty(result.isEmpty());
     }
 
     @Override
-    public ResponseEntity<List<ProductDto>> getProductsByCategoryId(Long categoryId, Pageable pageable) {
-        return ResponseEntity.ok(facade.findAll(categoryId, pageable));
+    public List<ProductResponse> getProductsByCategoryId(Long categoryId, List<String> sort) {
+        return facade.findAll(categoryId, parseSort(sort));
     }
 
     @Override
-    public ResponseEntity<List<ProductDto>> getProductsByName(String name, Pageable pageable) {
-        return ResponseEntity.ok(facade.findAll(name, pageable));
+    public List<ProductResponse> getProductsByName(String name, List<String> sort) {
+        return facade.findAll(name, parseSort(sort));
     }
 
     @Override
-    public ResponseEntity<List<ProductDto>> getProductsByPrice(Pageable pageable, PriceDto priceDto) {
-        return null;
+    public List<ProductResponse> getProductsByPriceRange(BigDecimal from, BigDecimal to, List<String> sort) {
+        return facade.findAllByPriceRange(from, to, parseSort(sort));
     }
 
     @Override
-    public ResponseEntity<ProductDto> removeCategoryFromProduct(Long productId, Long categoryId) {
-        return ResponseEntity.ok(facade.removeCategory(categoryId, productId));
+    public List<ProductResponse> getProductsByWarehouseId(Long warehouseId, List<String> sort) {
+        return facade.findAllByWarehouse(warehouseId, parseSort(sort));
     }
 
     @Override
-    public ResponseEntity<ProductDto> removePriceFromProduct(Long productId, Long priceId) {
-        return ResponseEntity.ok(facade.removePrice(priceId, productId));
+    public ProductResponse removeCategoryFromProduct(Long productId, Long categoryId) {
+        return facade.removeCategory(categoryId, productId);
     }
 
     @Override
-    public ResponseEntity<ProductDto> updateProduct(ProductDto productDto) {
-        return ResponseEntity.accepted().body(facade.update(productDto));
+    public ProductResponse removeWarehouseFromProduct(Long productId, Long warehouseId) {
+        return facade.removeWarehouse(warehouseId, productId);
+    }
+
+    @Override
+    public ProductResponse updateProduct(ProductUpdateRequest productUpdateRequest) {
+        return facade.update(productUpdateRequest);
+    }
+
+    private Sort parseSort(List<String> sort) {
+        if (sort == null || sort.isEmpty()) return Sort.unsorted();
+        // Rejoin and re-split: Spring MVC may split "field,direction" into ["field","direction"]
+        var tokens = String.join(",", sort).split(",");
+        var orders = new java.util.ArrayList<Sort.Order>();
+        for (var i = 0; i < tokens.length; i++) {
+            var field = tokens[i].trim();
+            if (field.isBlank()) continue;
+            var dir = Sort.Direction.ASC;
+            if (i + 1 < tokens.length) {
+                var next = tokens[i + 1].trim();
+                if (next.equalsIgnoreCase("asc") || next.equalsIgnoreCase("desc")) {
+                    dir = next.equalsIgnoreCase("desc") ? Sort.Direction.DESC : Sort.Direction.ASC;
+                    i++;
+                }
+            }
+            orders.add(new Sort.Order(dir, field));
+        }
+        return orders.isEmpty() ? Sort.unsorted() : Sort.by(orders);
     }
 }
