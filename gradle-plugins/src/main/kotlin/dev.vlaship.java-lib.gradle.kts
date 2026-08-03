@@ -3,7 +3,7 @@ plugins {
     id("org.jetbrains.kotlin.jvm")
 }
 
-val javaVersion = JavaVersion.VERSION_24
+val javaVersion = JavaVersion.VERSION_25
 
 java {
     sourceCompatibility = javaVersion

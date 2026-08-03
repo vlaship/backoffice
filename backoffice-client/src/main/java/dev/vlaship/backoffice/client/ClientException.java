@@ -1,16 +1,17 @@
 package dev.vlaship.backoffice.client;
 
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatusCode;
 
 import java.net.URI;
 
+@Getter
+@RequiredArgsConstructor
 public class ClientException extends RuntimeException {
-    public ClientException(URI url, HttpMethod method, HttpStatusCode status, final String message) {
-        super(message);
-    }
-
-    public ClientException(URI url, HttpMethod method, HttpStatusCode status, final String message, Throwable cause) {
-        super(message, cause);
-    }
+    private final URI url;
+    private final HttpMethod method;
+    private final HttpStatusCode status;
+    private final String body;
 }

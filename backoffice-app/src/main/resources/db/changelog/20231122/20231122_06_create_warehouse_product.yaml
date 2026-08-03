@@ -1,0 +1,62 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20231122_06_01
+      author: vlaship
+      changes:
+        - createTable:
+            tableName: warehouse_product
+            columns:
+              - column:
+                  name: product_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: warehouse_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+
+  - changeSet:
+      id: 20231122_06_02
+      author: vlaship
+      changes:
+        - addForeignKeyConstraint:
+            baseTableName: warehouse_product
+            baseColumnNames: product_id
+            constraintName: FK_WAREHOUSE_PRODUCT_ON_PRODUCT
+            referencedTableName: products
+            referencedColumnNames: id
+
+  - changeSet:
+      id: 20231122_06_03
+      author: vlaship
+      changes:
+        - addForeignKeyConstraint:
+            baseTableName: warehouse_product
+            baseColumnNames: warehouse_id
+            constraintName: FK_WAREHOUSE_PRODUCT_ON_WAREHOUSE
+            referencedTableName: warehouses
+            referencedColumnNames: id
+
+  - changeSet:
+      id: 20231122_06_04
+      author: vlaship
+      changes:
+        - createIndex:
+            tableName: warehouse_product
+            indexName: warehouse_product_product_id_idx
+            columns:
+              - column:
+                  name: product_id
+
+  - changeSet:
+      id: 20231122_06_05
+      author: vlaship
+      changes:
+        - createIndex:
+            tableName: warehouse_product
+            indexName: warehouse_product_warehouse_id_idx
+            columns:
+              - column:
+                  name: warehouse_id

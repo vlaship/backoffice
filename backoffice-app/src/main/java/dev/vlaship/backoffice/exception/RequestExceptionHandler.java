@@ -1,6 +1,5 @@
 package dev.vlaship.backoffice.exception;
 
-import org.springframework.data.mapping.PropertyReferenceException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
@@ -18,9 +17,7 @@ public class RequestExceptionHandler {
         var problemDetail = switch (e) {
             case BadRequestException ex -> ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
             case MethodArgumentNotValidException ex -> ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
-            case PropertyReferenceException ex -> ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
             case NotFoundException ex -> ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
-            case WrongProductInPriceException ex -> ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
             case DeleteException ex -> ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
             case BadCredentialsException ex -> ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, ex.getMessage());
             case JwtAuthenticationException ex -> ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, ex.getMessage());

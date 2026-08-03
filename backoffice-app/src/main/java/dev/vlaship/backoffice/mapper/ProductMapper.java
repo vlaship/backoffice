@@ -1,52 +1,53 @@
 package dev.vlaship.backoffice.mapper;
 
-import dev.vlaship.backoffice.dto.ProductDto;
-import dev.vlaship.backoffice.dto.ProductCreationDto;
-import dev.vlaship.backoffice.model.Category;
-import dev.vlaship.backoffice.model.Price;
-import dev.vlaship.backoffice.model.Product;
-import org.springframework.stereotype.Service;
+import dev.vlaship.backoffice.dto.ProductResponse;
+import dev.vlaship.backoffice.dto.ProductCreateRequest;
+import dev.vlaship.backoffice.dto.ProductUpdateRequest;
+import dev.vlaship.backoffice.domain.Category;
+import dev.vlaship.backoffice.domain.Product;
+import dev.vlaship.backoffice.domain.Warehouse;
+import org.jspecify.annotations.Nullable;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.MappingConstants;
+import org.mapstruct.MappingTarget;
+import org.mapstruct.Named;
+import org.mapstruct.ReportingPolicy;
 
-import java.util.Currency;
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
-@Service
-public class ProductMapper {
+@Mapper(
+        componentModel = MappingConstants.ComponentModel.SPRING,
+        unmappedTargetPolicy = ReportingPolicy.IGNORE
+)
+public interface ProductMapper {
 
-    public ProductDto map(Product product) {
-        var categories = product.getCategories()
-                .stream()
-                .map(Category::getId)
-                .toList();
+    @Mapping(target = "categories", source = "categories", qualifiedByName = "mapCategoryIds")
+    @Mapping(target = "warehouses", source = "warehouses", qualifiedByName = "mapWarehouseIds")
+    ProductResponse toDto(@Nullable Product product);
 
-        var prices = product.getPrices().stream()
-                .map(Price::getId)
-                .toList();
-
-        return new ProductDto()
-                .id(product.getId())
-                .name(product.getName())
-                .categories(categories)
-                .prices(prices);
+    @Named("mapCategoryIds")
+    default List<Long> mapCategoryIds(Collection<Category> categories) {
+        return categories.stream().map(Category::getId).toList();
     }
 
-    public Product map(ProductCreationDto productCreationDto, Category category) {
-        var price = Price.builder()
-                .amount(productCreationDto.getAmount())
-                .currency(Currency.getInstance(productCreationDto.getCurrency().toUpperCase()))
+    @Named("mapWarehouseIds")
+    default List<Long> mapWarehouseIds(Collection<Warehouse> warehouses) {
+        return warehouses.stream().map(Warehouse::getId).toList();
+    }
+
+    default Product toEntity(ProductCreateRequest dto, Category category) {
+        return Product.builder()
+                .name(dto.getName())
+                .price(dto.getPrice())
+                .categories(new HashSet<>(Set.of(category)))
                 .build();
-
-        var product = new Product();
-        product.setName(productCreationDto.getName());
-        product.getPrices().add(price);
-        price.setProduct(product);
-        product.getCategories().add(category);
-
-        return product;
     }
 
-    public Product merge(ProductDto productDto, Product product) {
-        product.setName(productDto.getName());
-        return product;
-    }
-
+    @Mapping(target = "warehouses", ignore = true)
+    @Mapping(target = "categories", ignore = true)
+    void updateEntity(@Nullable ProductUpdateRequest dto, @MappingTarget Product product);
 }

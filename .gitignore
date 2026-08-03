@@ -16,3 +16,7 @@ out/
 *.log
 .output.txt
 *.pem
+.kiro/
+nul
+.claude/
+CLAUDE.md

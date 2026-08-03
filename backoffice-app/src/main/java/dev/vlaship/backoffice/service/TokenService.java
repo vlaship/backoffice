@@ -7,11 +7,13 @@ import org.springframework.security.oauth2.jwt.JwtClaimsSet;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.stereotype.Service;
+import io.micrometer.observation.annotation.Observed;
 
 import java.time.Instant;
 
 @Service
 @RequiredArgsConstructor
+@Observed(name = "auth.token")
 public class TokenService {
 
     private final JwtEncoder jwtEncoder;

@@ -9,7 +9,7 @@ WORKDIR /tmp
 COPY . .
 
 # Build
-RUN gradle clean :backoffice-app:bootJar -x test --no-daemon
+RUN gradle clean :backoffice-app:processAot :backoffice-app:bootJar -x test --no-daemon
 
 # Extract the layers
 RUN java -Djarmode=layertools -jar backoffice-app/build/libs/backoffice-app.jar extract

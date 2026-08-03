@@ -1,6 +1,6 @@
 package dev.vlaship.backoffice.security;
 
-import dev.vlaship.backoffice.model.User;
+import dev.vlaship.backoffice.domain.User;
 import lombok.AllArgsConstructor;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;

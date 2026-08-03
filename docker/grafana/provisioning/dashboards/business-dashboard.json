@@ -1,0 +1,193 @@
+{
+  "title": "Backoffice Business Metrics",
+  "uid": "backoffice-business",
+  "schemaVersion": 36,
+  "version": 1,
+  "refresh": "30s",
+  "time": { "from": "now-1h", "to": "now" },
+  "templating": {
+    "list": [
+      {
+        "name": "application",
+        "type": "query",
+        "datasource": { "type": "prometheus", "uid": "prometheus" },
+        "query": "label_values(jvm_memory_used_bytes, application)",
+        "current": { "selected": true, "text": "backoffice-app", "value": "backoffice-app" },
+        "options": [{ "selected": true, "text": "backoffice-app", "value": "backoffice-app" }],
+        "refresh": 2,
+        "sort": 1
+      },
+      {
+        "name": "instance",
+        "type": "query",
+        "datasource": { "type": "prometheus", "uid": "prometheus" },
+        "query": "label_values(jvm_memory_used_bytes{application=\"$application\"}, instance)",
+        "current": { "selected": true, "text": "jvm-api:18080", "value": "jvm-api:18080" },
+        "options": [{ "selected": true, "text": "jvm-api:18080", "value": "jvm-api:18080" }],
+        "refresh": 2,
+        "sort": 1
+      }
+    ]
+  },
+  "panels": [
+    {
+      "type": "row",
+      "title": "Auth",
+      "collapsed": false,
+      "gridPos": { "x": 0, "y": 0, "w": 24, "h": 1 }
+    },
+    {
+      "title": "Logins (total)",
+      "type": "stat",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "x": 0, "y": 1, "w": 4, "h": 4 },
+      "targets": [{ "expr": "backoffice_auth_login_total{application=\"$application\",instance=~\"$instance\"}", "legendFormat": "logins" }],
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background" },
+      "fieldConfig": { "defaults": { "color": { "mode": "fixed", "fixedColor": "blue" } } }
+    },
+    {
+      "title": "Signups (total)",
+      "type": "stat",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "x": 4, "y": 1, "w": 4, "h": 4 },
+      "targets": [{ "expr": "backoffice_auth_signup_total{application=\"$application\",instance=~\"$instance\"}", "legendFormat": "signups" }],
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background" },
+      "fieldConfig": { "defaults": { "color": { "mode": "fixed", "fixedColor": "green" } } }
+    },
+    {
+      "title": "Auth Rate (req/s)",
+      "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "x": 8, "y": 1, "w": 16, "h": 4 },
+      "targets": [
+        { "expr": "rate(backoffice_auth_login_total{application=\"$application\",instance=~\"$instance\"}[1m])", "legendFormat": "login" },
+        { "expr": "rate(backoffice_auth_signup_total{application=\"$application\",instance=~\"$instance\"}[1m])", "legendFormat": "signup" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "reqps" } }
+    },
+    {
+      "type": "row",
+      "title": "Business Operations",
+      "collapsed": false,
+      "gridPos": { "x": 0, "y": 5, "w": 24, "h": 1 }
+    },
+    {
+      "title": "Category",
+      "type": "stat",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "x": 0, "y": 6, "w": 8, "h": 4 },
+      "targets": [
+        { "expr": "backoffice_category_total{application=\"$application\",instance=~\"$instance\"}", "legendFormat": "created" },
+        { "expr": "backoffice_category_updated_total{application=\"$application\",instance=~\"$instance\"}", "legendFormat": "updated" },
+        { "expr": "backoffice_category_deleted_total{application=\"$application\",instance=~\"$instance\"}", "legendFormat": "deleted" }
+      ],
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background", "orientation": "horizontal" }
+    },
+    {
+      "title": "Product",
+      "type": "stat",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "x": 8, "y": 6, "w": 8, "h": 4 },
+      "targets": [
+        { "expr": "backoffice_product_total{application=\"$application\",instance=~\"$instance\"}", "legendFormat": "created" },
+        { "expr": "backoffice_product_updated_total{application=\"$application\",instance=~\"$instance\"}", "legendFormat": "updated" },
+        { "expr": "backoffice_product_deleted_total{application=\"$application\",instance=~\"$instance\"}", "legendFormat": "deleted" }
+      ],
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background", "orientation": "horizontal" }
+    },
+    {
+      "title": "Warehouse",
+      "type": "stat",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "x": 16, "y": 6, "w": 8, "h": 4 },
+      "targets": [
+        { "expr": "backoffice_warehouse_total{application=\"$application\",instance=~\"$instance\"}", "legendFormat": "created" },
+        { "expr": "backoffice_warehouse_updated_total{application=\"$application\",instance=~\"$instance\"}", "legendFormat": "updated" },
+        { "expr": "backoffice_warehouse_deleted_total{application=\"$application\",instance=~\"$instance\"}", "legendFormat": "deleted" }
+      ],
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background", "orientation": "horizontal" }
+    },
+    {
+      "type": "row",
+      "title": "HTTP Request Latency",
+      "collapsed": false,
+      "gridPos": { "x": 0, "y": 10, "w": 24, "h": 1 }
+    },
+    {
+      "title": "Request Rate by Endpoint (req/s)",
+      "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "x": 0, "y": 11, "w": 12, "h": 7 },
+      "targets": [
+        { "expr": "rate(http_server_requests_seconds_count{application=\"$application\",instance=~\"$instance\",uri!~\".*/actuator.*\"}[1m])", "legendFormat": "{{method}} {{uri}} {{status}}" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "reqps" } }
+    },
+    {
+      "title": "Error Rate 4xx+5xx (req/s)",
+      "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "x": 12, "y": 11, "w": 12, "h": 7 },
+      "targets": [
+        { "expr": "rate(http_server_requests_seconds_count{application=\"$application\",instance=~\"$instance\",outcome=~\"CLIENT_ERROR|SERVER_ERROR\"}[1m])", "legendFormat": "{{method}} {{uri}} {{status}}" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "reqps", "color": { "mode": "fixed", "fixedColor": "red" } } }
+    },
+    {
+      "title": "Latency P50 by Endpoint (ms)",
+      "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "x": 0, "y": 18, "w": 8, "h": 7 },
+      "targets": [
+        { "expr": "histogram_quantile(0.50, sum by(le,uri,method) (rate(http_server_requests_seconds_bucket{application=\"$application\",instance=~\"$instance\",uri!~\".*/actuator.*\"}[1m]))) * 1000", "legendFormat": "{{method}} {{uri}}" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "ms" } }
+    },
+    {
+      "title": "Latency P95 by Endpoint (ms)",
+      "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "x": 8, "y": 18, "w": 8, "h": 7 },
+      "targets": [
+        { "expr": "histogram_quantile(0.95, sum by(le,uri,method) (rate(http_server_requests_seconds_bucket{application=\"$application\",instance=~\"$instance\",uri!~\".*/actuator.*\"}[1m]))) * 1000", "legendFormat": "{{method}} {{uri}}" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "ms" } }
+    },
+    {
+      "title": "Latency P99 by Endpoint (ms)",
+      "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "x": 16, "y": 18, "w": 8, "h": 7 },
+      "targets": [
+        { "expr": "histogram_quantile(0.99, sum by(le,uri,method) (rate(http_server_requests_seconds_bucket{application=\"$application\",instance=~\"$instance\",uri!~\".*/actuator.*\"}[1m]))) * 1000", "legendFormat": "{{method}} {{uri}}" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "ms" } }
+    },
+    {
+      "type": "row",
+      "title": "Facade Latency",
+      "collapsed": false,
+      "gridPos": { "x": 0, "y": 25, "w": 24, "h": 1 }
+    },
+    {
+      "title": "Facade P95 Latency by Method (ms)",
+      "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "x": 0, "y": 26, "w": 12, "h": 7 },
+      "targets": [
+        { "expr": "histogram_quantile(0.95, sum by(le,class,method) (rate(backoffice_facade_seconds_bucket{application=\"$application\",instance=~\"$instance\"}[1m]))) * 1000", "legendFormat": "{{class}} {{method}}" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "ms" } }
+    },
+    {
+      "title": "Facade Request Rate (req/s)",
+      "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "x": 12, "y": 26, "w": 12, "h": 7 },
+      "targets": [
+        { "expr": "rate(backoffice_facade_seconds_count{application=\"$application\",instance=~\"$instance\",exception=\"none\"}[1m])", "legendFormat": "{{class}} {{method}}" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "reqps" } }
+    }
+  ]
+}

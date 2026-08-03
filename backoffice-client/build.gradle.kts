@@ -11,5 +11,11 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-web")
     implementation("org.apache.httpcomponents.client5:httpclient5")
 
+    implementation("tools.jackson.core:jackson-databind")
+    implementation(libs.swagger.annotations)
+
     compileOnly(libs.jspecify)
 }
+
+tasks.named("bootJar") { enabled = false }
+tasks.named("jar") { enabled = true }

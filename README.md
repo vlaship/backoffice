@@ -4,7 +4,7 @@ Domain model:
 
     ● Category
 
-    ● Price
+    ● Warehouse
 
 
 Relations:
@@ -13,7 +13,7 @@ Relations:
 
     ● Categories can have 0 or many Products.
 
-    ● Product must have one or many Prices.
+    ● Product must have one or many Warehouses.
 
     ● Category can have sub category or super category.
 
@@ -22,45 +22,48 @@ Implement a backoffice application which support:
 
     ● Pagination
 
-    ● Search:
+    ● Search / CRUD endpoints:
 
         o Product
 
             ▪ By code (unique)
-
             ▪ By name
-
-            ▪ By price
-
+            ▪ By price range (from 100$ to 200$)
             ▪ By category code
+            ▪ By warehouse code
 
         o Category
 
             ▪ By code (unique)
-
             ▪ By name
 
-        o Price
+        o Warehouse
 
-            ▪ By currency
-
-            ▪ By product
-
-            ▪ By price range (from 100$ to 200$)
+            ▪ By code (unique)
+            ▪ By name
+            ▪ By location (unique)
+            ▪ By product code
 
     ● CRUD operations for all entities (Create, read, update, delete)
 
-    ● Basic auth for REST endpoints
+    ● Auth for REST endpoints
 
 
-Application should expose REST API to perform operations above (JSON format). All endpoints should be secured. Provide tests for verifying functionality for all application layers from DAO to controllers.
+DTO naming convention:
+
+    ● Request DTOs (sent to API): *CreateRequest, *UpdateRequest
+    ● Response DTOs (returned from API): *Response
+    ● Auth DTOs: LoginRequest, LoginResponse, SignupRequest
+
+Application should expose REST API to perform operations above (JSON format).
+All endpoints should be secured. Provide tests for verifying functionality for all application layers from DAO to controllers.
 
 
-Technologies to use:
+Technologies used:
 
     ● Spring Boot
 
-    ● Spring Data + Hibernate
+    ● Spring Data JPA
 
     ● Spring Security
 
@@ -68,4 +71,18 @@ Technologies to use:
 
     ● Spring Test
 
+    ● TestContainers
+
     ● PostgreSQL
+
+    ● Liquibase
+
+    ● MapStruct
+
+    ● Caffeine (in-memory caching)
+
+    ● Micrometer / Prometheus (metrics and monitoring)
+
+    ● Micrometer Tracing / Brave / Zipkin (distributed tracing)
+
+    ● Springdoc OpenAPI (API documentation)

@@ -2,8 +2,11 @@ plugins {
     java
     alias(libs.plugins.spring.boot)
     alias(libs.plugins.spring.dependency.management)
-//    id("io.spring.javaformat") version "0.0.41" add \n between fields
+    id("dev.vlaship.dependencies.versions")
 }
 
 group = "dev.vlaship.backoffice"
-version = "0.0.6-SNAPSHOT"
+version = "0.0.0-SNAPSHOT"
+
+tasks.bootJar { enabled = false }
+tasks.jar { enabled = true }

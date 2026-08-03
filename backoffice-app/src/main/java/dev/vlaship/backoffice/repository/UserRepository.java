@@ -1,6 +1,6 @@
 package dev.vlaship.backoffice.repository;
 
-import dev.vlaship.backoffice.model.User;
+import dev.vlaship.backoffice.domain.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Optional;

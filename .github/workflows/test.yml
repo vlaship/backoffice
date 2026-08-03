@@ -1,0 +1,154 @@
+# CI/CD Pipeline for Testing with Testcontainers
+# Requirements: 5.1, 5.2, 5.5
+# - Complete test suite execution in under 5 minutes
+# - Container reuse for performance optimization
+# - Automatic container lifecycle management in CI
+
+name: Test Suite with Testcontainers
+
+on:
+  push:
+    branches:
+      - '**'
+  pull_request:
+    branches:
+      - master
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  checks: write
+  pull-requests: write
+
+env:
+  # Testcontainers configuration for CI
+  TESTCONTAINERS_RYUK_DISABLED: false
+  TESTCONTAINERS_CHECKS_DISABLE: false
+  # Enable container reuse in CI (Requirement 5.2)
+  TESTCONTAINERS_REUSE_ENABLE: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10  # Overall job timeout
+
+    services:
+      # Docker-in-Docker for Testcontainers
+      docker:
+        image: docker:dind
+        options: --privileged
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v4
+        with:
+          java-version: '25'
+          distribution: 'corretto'
+          cache: 'gradle'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: wrapper
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Run tests with Testcontainers
+        run: |
+          echo "Starting test execution at $(date)"
+          START_TIME=$(date +%s)
+
+          ./gradlew :backoffice-app:test \
+            -x jacocoTestReport \
+            -x jacocoTestCoverageVerification \
+            --no-daemon \
+            --parallel \
+            -Dorg.gradle.parallel=true \
+            -Dorg.gradle.workers.max=2 \
+            -Dtestcontainers.reuse.enable=true
+
+          END_TIME=$(date +%s)
+          DURATION=$((END_TIME - START_TIME))
+          echo "Test execution completed in ${DURATION} seconds"
+
+          # Alert if tests take longer than 4 minutes (240 seconds)
+          if [ $DURATION -gt 240 ]; then
+            echo "::warning::Test execution time (${DURATION}s) is approaching the 5-minute limit!"
+          fi
+        env:
+          CI: true
+          GITHUB_ACTIONS: true
+
+      - name: Publish Test Results
+        uses: EnricoMi/publish-unit-test-result-action@v2
+        if: always()
+        with:
+          files: |
+            backoffice-app/build/test-results/test/*.xml
+
+      - name: Upload Test Reports
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-reports
+          path: |
+            backoffice-app/build/reports/tests/test/
+            backoffice-app/build/test-results/test/
+          retention-days: 7
+
+      - name: Test Execution Time Check
+        if: always()
+        run: |
+          # Parse test execution time from reports
+          if [ -f "backoffice-app/build/reports/tests/test/index.html" ]; then
+            echo "Test reports generated successfully"
+          else
+            echo "::warning::Test reports not found"
+          fi
+
+  coverage:
+    runs-on: ubuntu-latest
+    needs: test
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v4
+        with:
+          java-version: '25'
+          distribution: 'corretto'
+          cache: 'gradle'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: wrapper
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Generate Coverage Report
+        run: |
+          ./gradlew :backoffice-app:test :backoffice-app:jacocoTestReport \
+            --no-daemon \
+            -Dtestcontainers.reuse.enable=true
+        env:
+          CI: true
+        continue-on-error: true  # JaCoCo may have issues with newer Java versions
+
+      - name: Upload Coverage Report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage-report
+          path: |
+            backoffice-app/build/reports/jacoco/test/
+          retention-days: 7

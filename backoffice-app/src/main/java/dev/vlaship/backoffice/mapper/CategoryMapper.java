@@ -1,71 +1,57 @@
 package dev.vlaship.backoffice.mapper;
 
-import org.springframework.lang.Nullable;
-import dev.vlaship.backoffice.dto.CategoryDto;
-import dev.vlaship.backoffice.model.Category;
-import dev.vlaship.backoffice.model.Product;
-import dev.vlaship.backoffice.service.CategoryService;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
+import dev.vlaship.backoffice.dto.CategoryResponse;
+import dev.vlaship.backoffice.dto.CategoryCreateRequest;
+import dev.vlaship.backoffice.dto.CategoryUpdateRequest;
+import dev.vlaship.backoffice.domain.Category;
+import dev.vlaship.backoffice.domain.Product;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.MappingConstants;
+import org.mapstruct.MappingTarget;
+import org.mapstruct.Named;
+import org.mapstruct.ReportingPolicy;
+import org.jspecify.annotations.Nullable;
 
-@Service
-public class CategoryMapper {
+import java.util.List;
 
-    private final CategoryService categoryService;
+@Mapper(
+        componentModel = MappingConstants.ComponentModel.SPRING,
+        unmappedTargetPolicy = ReportingPolicy.IGNORE
+)
+public interface CategoryMapper {
 
-    @Autowired
-    public CategoryMapper(final CategoryService categoryService) {
-        this.categoryService = categoryService;
-    }
+    @Mapping(target = "subCategories", source = "subCategories", qualifiedByName = "mapSubCategoryIds")
+    @Mapping(target = "products", source = "products", qualifiedByName = "mapProductIds")
+    @Mapping(target = "parentId", source = "parent.id")
+    CategoryResponse toDto(@Nullable Category category);
 
-    public CategoryDto map(Category category) {
-        var subCategories = category.getSubCategories()
-                .stream()
-                .map(Category::getId)
-                .toList();
-        var products = category.getProducts()
-                .stream()
-                .map(Product::getId)
-                .toList();
+    @Mapping(target = "parent", source = "parent")
+    @Mapping(target = "name", source = "dto.name")
+    @Mapping(target = "products", ignore = true)
+    @Mapping(target = "subCategories", ignore = true)
+    Category toEntity(@Nullable CategoryCreateRequest dto, @Nullable Category parent);
 
-        var builder = new CategoryDto()
-                .id(category.getId())
-                .name(category.getName())
-                .subCategories(subCategories)
-                .products(products);
+    @Mapping(target = "parent", source = "parent")
+    @Mapping(target = "name", source = "dto.name")
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "products", ignore = true)
+    @Mapping(target = "subCategories", ignore = true)
+    void updateEntity(@Nullable CategoryUpdateRequest dto, @MappingTarget Category category, @Nullable Category parent);
 
-        if (category.getParent() != null) {
-            builder.parentId(category.getParent().getId());
+    @Named("mapSubCategoryIds")
+    default List<Long> mapSubCategoryIds(@Nullable List<Category> subCategories) {
+        if (subCategories == null) {
+            return List.of();
         }
-
-        return builder;
+        return subCategories.stream().map(Category::getId).toList();
     }
 
-    public Category map(CategoryDto categoryDto) {
-        var parentCategory = getParentCategory(categoryDto.getParentId());
-
-        return Category.builder()
-                .name(categoryDto.getName())
-                .parent(parentCategory)
-                .build();
-    }
-
-    @Nullable
-    private Category getParentCategory(@Nullable final Long parentId) {
-        if (parentId == null) {
-            return null;
+    @Named("mapProductIds")
+    default List<Long> mapProductIds(@Nullable List<Product> products) {
+        if (products == null) {
+            return List.of();
         }
-
-        return categoryService.find(parentId);
+        return products.stream().map(Product::getId).toList();
     }
-
-    public Category merge(CategoryDto categoryDto, Category category) {
-        var parentCategory = getParentCategory(categoryDto.getParentId());
-
-        category.setName(categoryDto.getName());
-        category.setParent(parentCategory);
-
-        return category;
-    }
-
 }
