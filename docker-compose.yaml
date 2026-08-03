@@ -97,11 +97,11 @@ services:
       redis:
         condition: service_healthy
 
-  ### jvm
+  ### app
   app:
     build:
       context: .
-      dockerfile: jvm.Dockerfile
+      dockerfile: Dockerfile
       args:
         DOCKER_BUILDKIT: 1
     restart: unless-stopped

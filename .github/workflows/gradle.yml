@@ -22,8 +22,8 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v2
 
-      - name: Build Docker JVM Image
-        run: docker build --file ./jvm.Dockerfile .
+      - name: Build Docker Image
+        run: docker build --file ./Dockerfile .
 
   build-and-push-docker-images:
     runs-on: ubuntu-latest
@@ -43,7 +43,7 @@ jobs:
           username: ${{ github.repository_owner }}
           password: ${{ secrets.GHCR_PAT }}
 
-      - name: Build and Push Docker JVM Image
+      - name: Build and Push Docker Image
         run: |
-          docker build --file ./jvm.Dockerfile . --tag ghcr.io/${{ github.repository_owner }}/${{ github.event.repository.name }}:latest
+          docker build --file ./Dockerfile . --tag ghcr.io/${{ github.repository_owner }}/${{ github.event.repository.name }}:latest
           docker push ghcr.io/${{ github.repository_owner }}/${{ github.event.repository.name }}:latest
