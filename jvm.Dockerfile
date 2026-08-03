@@ -12,7 +12,8 @@ COPY . .
 RUN gradle clean :backoffice-app:processAot :backoffice-app:bootJar -x test --no-daemon
 
 # Extract the layers
-RUN java -Djarmode=layertools -jar backoffice-app/build/libs/backoffice-app.jar extract
+RUN java -Djarmode=tools -jar backoffice-app/build/libs/backoffice-app.jar extract \
+    --layers --destination extracted
 
 ### Run stage
 # Create a minimal production image
@@ -22,10 +23,12 @@ FROM azul/zulu-openjdk-alpine:25-jre-headless
 WORKDIR /app
 
 # Set the working directory inside the container
-COPY --from=builder /tmp/dependencies/ ./
-COPY --from=builder /tmp/snapshot-dependencies/ ./
-COPY --from=builder /tmp/spring-boot-loader/ ./
-COPY --from=builder /tmp/application/ ./
+COPY --from=builder /tmp/extracted/dependencies/ ./
+COPY --from=builder /tmp/extracted/snapshot-dependencies/ ./
+COPY --from=builder /tmp/extracted/spring-boot-loader/ ./
+COPY --from=builder /tmp/extracted/application/ ./
 
 # Run the binary when the container starts
-ENTRYPOINT ["java", "org.springframework.boot.loader.launch.JarLauncher"]
+# jarmode=tools extracts a plain executable jar whose manifest Class-Path points
+# at lib/, so it is launched directly rather than through JarLauncher.
+ENTRYPOINT ["java", "-jar", "backoffice-app.jar"]

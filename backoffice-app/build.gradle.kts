@@ -76,7 +76,7 @@ tasks.bootJar {
 }
 
 tasks.processResources {
-    filesMatching("application*.yml") {
+    filesMatching("application*.y*ml") {
         filter(
             org.apache.tools.ant.filters.ReplaceTokens::class,
             "tokens" to mapOf("project.version" to rootProject.version.toString())
