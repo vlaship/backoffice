@@ -58,6 +58,14 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
+      - name: Generate RSA key pair for tests
+        run: |
+          mkdir -p backoffice-app/src/test/resources/certs
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 \
+            -out backoffice-app/src/test/resources/certs/private-key.pem
+          openssl rsa -in backoffice-app/src/test/resources/certs/private-key.pem \
+            -pubout -out backoffice-app/src/test/resources/certs/public-key.pem
+
       - name: Run tests with Testcontainers
         run: |
           echo "Starting test execution at $(date)"
@@ -134,6 +142,14 @@ jobs:
 
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
+
+      - name: Generate RSA key pair for tests
+        run: |
+          mkdir -p backoffice-app/src/test/resources/certs
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 \
+            -out backoffice-app/src/test/resources/certs/private-key.pem
+          openssl rsa -in backoffice-app/src/test/resources/certs/private-key.pem \
+            -pubout -out backoffice-app/src/test/resources/certs/public-key.pem
 
       - name: Generate Coverage Report
         run: |
