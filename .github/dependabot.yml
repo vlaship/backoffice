@@ -1,0 +1,52 @@
+version: 2
+updates:
+  # Version catalog (gradle/libs.versions.toml), build scripts, and the Gradle wrapper.
+  # gradle-plugins is an included build that reads the same catalog.
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 10
+    labels:
+      - dependencies
+    commit-message:
+      prefix: deps
+      include: scope
+    groups:
+      gradle-minor-and-patch:
+        update-types:
+          - minor
+          - patch
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    labels:
+      - dependencies
+    commit-message:
+      prefix: deps
+      include: scope
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+
+  # Dockerfile and docker-compose.yaml. Tags pinned to "latest" are skipped.
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    labels:
+      - dependencies
+    commit-message:
+      prefix: deps
+      include: scope
+    groups:
+      docker-minor-and-patch:
+        update-types:
+          - minor
+          - patch
