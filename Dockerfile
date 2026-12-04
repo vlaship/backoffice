@@ -17,7 +17,7 @@ RUN java -Djarmode=tools -jar backoffice-app/build/libs/backoffice-app.jar extra
 
 ### Run stage
 # Create a minimal production image
-FROM azul/zulu-openjdk-alpine:25-jre-headless
+FROM azul/zulu-openjdk-alpine:27-jre-headless
 
 # Set the working directory inside the container
 WORKDIR /app
