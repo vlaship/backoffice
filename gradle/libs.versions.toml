@@ -1,19 +1,19 @@
 [versions]
-springdocWebVersion = "3.1.0"
-springBootVersion = "4.1.0"
+springdocWebVersion = "3.2.1"
+springBootVersion = "4.2.0"
 springDepManVersion = "1.1.7"
-kotlinGradlePluginVersion = "2.4.10"
+kotlinGradlePluginVersion = "2.4.21"
 gitPropertiesGradlePluginVersion = "4.0.1"
 preLiquibaseVersion = "2.0.0"
 findbugsVersion = "3.0.2"
 mapstructVersion = "1.6.3"
 swaggerAnnotationsVersion = "2.2.54"
-openapiGeneratorVersion = "7.24.0"
-jacksonDatabindNullableVersion = "0.2.11"
+openapiGeneratorVersion = "7.28.0"
+jacksonDatabindNullableVersion = "0.2.13"
 jspecifyVersion = "1.0.1"
 testcontainersVersion = "2.0.5"
 testcontainersRedisVersion = "2.2.4"
-versionsPluginVersion = "0.61.0"
+versionsPluginVersion = "0.67.0"
 
 [libraries]
 jackson-databind-nullable = { module = "org.openapitools:jackson-databind-nullable", version.ref = "jacksonDatabindNullableVersion" }
