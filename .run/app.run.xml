@@ -1,6 +1,6 @@
 <component name="ProjectRunConfigurationManager">
   <configuration default="false" name="app" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot">
-    <option name="ALTERNATIVE_JRE_PATH" value="corretto-25" />
+    <option name="ALTERNATIVE_JRE_PATH" value="corretto-27" />
     <option name="ALTERNATIVE_JRE_PATH_ENABLED" value="true" />
     <module name="backoffice.backoffice-app.main" />
     <option name="SHORTEN_COMMAND_LINE" value="ARGS_FILE" />
