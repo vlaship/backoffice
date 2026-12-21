@@ -1,6 +1,6 @@
 [versions]
-springdocWebVersion = "3.2.1"
-springBootVersion = "4.2.0"
+springdocWebVersion = "3.3.0"
+springBootVersion = "4.2.1"
 springDepManVersion = "1.1.7"
 kotlinGradlePluginVersion = "2.5.0"
 gitPropertiesGradlePluginVersion = "4.0.2"
